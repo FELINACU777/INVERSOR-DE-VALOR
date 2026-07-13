@@ -50,17 +50,19 @@ export interface NewsItem {
   excerpt: string;
 }
 
-/** Reporte de análisis fundamental cargado por el admin. */
+/**
+ * Reporte cargado por el admin desde /admin. Puede cubrir un solo activo o
+ * una cartera completa, por eso no lleva ticker/company fijos: esa
+ * información, si existe, ya está dentro del propio HTML subido.
+ */
 export interface Report {
+  id: string;
   slug: string;
-  ticker: string;
-  company: string;
   title: string;
   summary: string;
-  sector: string;
   publishedAt: string;
-  verdict: Sentiment;
-  /** Fragmento HTML estático generado por el admin (tablas, conclusiones). */
+  sentiment: Sentiment | null;
+  /** HTML subido por el admin (fragmento o documento completo). Se renderiza en un iframe aislado. */
   html: string;
 }
 
