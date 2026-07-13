@@ -1,36 +1,75 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# inversiondevalor
 
-## Getting Started
+Plataforma web de análisis de inversiones para inversores novatos e intermedios.
+Análisis institucionales simplificados, radar de mercado con conclusiones
+automáticas, educación financiera y herramientas interactivas.
 
-First, run the development server:
+> **Aviso legal:** ninguno de los análisis o datos presentados en esta web
+> constituye una recomendación de inversión.
+
+## Stack
+
+| Capa | Tecnología |
+|---|---|
+| Framework | Next.js 15 (App Router, Server Components, ISR) |
+| Lenguaje | TypeScript |
+| Estilos | Tailwind CSS v4 (tokens semánticos en `globals.css`) |
+| Gráficos | Recharts |
+| Iconos | lucide-react |
+| RSS | rss-parser |
+| Auth / DB | Supabase (`@supabase/ssr`) |
+| Deploy | Vercel + GitHub |
+
+## Desarrollo local
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # completar credenciales de Supabase
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Estructura
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+src/
+├── app/                    # Rutas (App Router)
+│   ├── page.tsx            # Landing: hero, tarjetas, CTA, disclaimer
+│   ├── analisis/           # Listado + detalle de reportes fundamentales
+│   ├── radar/              # Radar de mercado + feed de noticias
+│   ├── calculadora/        # Interés compuesto (client)
+│   ├── glosario/           # Glosario con acordeón (client)
+│   └── registro/           # Alta de usuario (Supabase Auth)
+├── components/
+│   ├── layout/             # Navbar, footer
+│   ├── ui/                 # Disclaimer, badges, headers
+│   ├── analisis/           # ReportHtml: wrapper de HTML del admin
+│   ├── radar/              # IndicatorCard, MarketConclusions, NewsFeed
+│   ├── calculadora/        # CompoundCalculator (client, Recharts)
+│   ├── glosario/           # TermAccordion (client)
+│   └── auth/               # SignupForm (client)
+├── lib/
+│   ├── api.ts              # Yahoo Finance, DolarApi, ArgentinaDatos, FRED
+│   ├── evaluator.ts        # Motor de lógica → conclusiones automáticas
+│   ├── rss.ts              # Agregador de feeds RSS financieros
+│   ├── supabase/           # Clientes browser/server
+│   ├── types.ts            # Tipos compartidos
+│   └── utils.ts            # cn(), formateadores es-AR
+└── data/                   # Glosario y reportes (futuro: tablas Supabase)
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Fuentes de datos
 
-## Learn More
+- **Yahoo Finance** (endpoint público `v8/finance/chart`): VIX, Brent, S&P 500,
+  NASDAQ, tasa 10Y (`^TNX`), bonos 20Y (proxy ETF `TLT`), BTC.
+- **DolarApi**: dólar oficial, MEP, CCL y blue → cálculo de brechas.
+- **ArgentinaDatos**: riesgo país (EMBI).
+- **FRED** (opcional, `FRED_API_KEY`): balance de la Fed (WALCL) como proxy QE/QT.
 
-To learn more about Next.js, take a look at the following resources:
+Todos los servicios tienen fallback estático (`stale: true`) para que la UI
+nunca rompa si una fuente externa está caída. Revalidación ISR: 5 minutos.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Deploy (Vercel + Supabase + GitHub)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Crear proyecto en [supabase.com](https://supabase.com) → copiar URL y anon key.
+2. Push a GitHub e importar el repo en [vercel.com](https://vercel.com).
+3. Configurar en Vercel las variables de `.env.example`.
