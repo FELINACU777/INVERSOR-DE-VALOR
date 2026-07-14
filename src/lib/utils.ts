@@ -21,6 +21,16 @@ export function fmtMoney(value: number): string {
   return `$ ${value >= 10000 ? nfEs0.format(value) : nfEs.format(value)}`;
 }
 
+/**
+ * Precio de un análisis pago, con el símbolo correcto según moneda.
+ * No usar fmtMoney() acá al lado de la moneda: fmtMoney ya trae su propio
+ * "$", y anteponerle "ARS"/"US$" duplicaba el símbolo (ej. "US$ $ 15.000").
+ */
+export function fmtPrice(value: number, currency: "ARS" | "USD"): string {
+  const amount = value >= 10000 ? nfEs0.format(value) : nfEs.format(value);
+  return currency === "USD" ? `US$ ${amount}` : `$ ${amount}`;
+}
+
 /** Formatea variación porcentual con signo: +1,24 % / −0,80 %. */
 export function fmtPct(value: number, decimals = 2): string {
   const sign = value > 0 ? "+" : "";

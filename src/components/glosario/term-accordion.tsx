@@ -58,7 +58,7 @@ export function TermAccordion({
             className={cn(
               "rounded-full border border-border px-3 py-1 font-mono text-xs transition-colors",
               category === null
-                ? "border-brand bg-brand-dim/40 text-brand"
+                ? "border-brand bg-brand/10 text-brand"
                 : "text-muted hover:text-foreground"
             )}
           >
@@ -72,7 +72,7 @@ export function TermAccordion({
               className={cn(
                 "rounded-full border border-border px-3 py-1 font-mono text-xs transition-colors",
                 category === cat
-                  ? "border-brand bg-brand-dim/40 text-brand"
+                  ? "border-brand bg-brand/10 text-brand"
                   : "text-muted hover:text-foreground"
               )}
             >
@@ -102,7 +102,7 @@ export function TermAccordion({
               >
                 <div className="flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-medium tracking-tight">{t.term}</span>
+                    <span className="font-serif text-[17px] font-semibold tracking-tight">{t.term}</span>
                     <span className="rounded-full bg-surface-raised px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-faint">
                       {t.category}
                     </span>

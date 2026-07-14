@@ -26,7 +26,7 @@ export async function NewsFeed() {
             href={item.link}
             target="_blank"
             rel="noopener noreferrer"
-            className="group flex h-full flex-col rounded-lg border border-border bg-surface p-4 transition-colors hover:border-brand/50 hover:bg-surface-raised"
+            className="card-hover group flex h-full flex-col rounded-lg border border-border bg-surface p-4 transition-colors hover:border-brand/50"
           >
             <div className="flex items-center justify-between gap-2 font-mono text-[11px] text-faint">
               <span className="flex items-center gap-1.5 font-medium text-brand">

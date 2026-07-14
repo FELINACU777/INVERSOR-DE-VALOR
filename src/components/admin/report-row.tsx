@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Trash2 } from "lucide-react";
 import { deleteReport } from "@/app/admin/actions";
-import { fmtDate } from "@/lib/utils";
+import { fmtDate, fmtPrice } from "@/lib/utils";
 import type { Report } from "@/lib/types";
 
 export function ReportRow({ report }: { report: Report }) {
@@ -14,8 +14,22 @@ export function ReportRow({ report }: { report: Report }) {
         >
           {report.title}
         </Link>
-        <p className="font-mono text-xs text-faint">
-          {fmtDate(report.publishedAt)} · /analisis/{report.slug}
+        <p className="mt-0.5 flex flex-wrap items-center gap-x-2 font-mono text-xs text-faint">
+          <span>{fmtDate(report.publishedAt)}</span>
+          <span>·</span>
+          <span>/analisis/{report.slug}</span>
+          {report.sector && (
+            <>
+              <span>·</span>
+              <span>{report.sector}</span>
+            </>
+          )}
+          <span>·</span>
+          <span className={report.isFree ? "text-positive" : "text-brand"}>
+            {report.isFree
+              ? "Gratis"
+              : fmtPrice(report.price ?? 0, report.currency ?? "ARS")}
+          </span>
         </p>
       </div>
       <form action={deleteReport.bind(null, report.id)}>

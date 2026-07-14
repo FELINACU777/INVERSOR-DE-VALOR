@@ -89,7 +89,7 @@ export function SignupForm() {
       <button
         type="submit"
         disabled={status === "loading"}
-        className="inline-flex w-full items-center justify-center gap-2 rounded bg-brand px-5 py-2.5 text-sm font-medium text-background transition-opacity hover:opacity-90 disabled:opacity-60"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-[3px] bg-ink px-5 py-2.5 text-sm font-semibold text-background transition-colors hover:bg-brand disabled:opacity-60"
       >
         {status === "loading" && (
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden />

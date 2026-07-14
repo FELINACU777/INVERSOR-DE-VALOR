@@ -34,15 +34,17 @@ npm run dev                  # http://localhost:3000
 src/
 ├── app/                    # Rutas (App Router)
 │   ├── page.tsx            # Landing: hero, tarjetas, CTA, disclaimer
-│   ├── analisis/           # Listado + detalle de reportes fundamentales
+│   ├── analisis/           # Listado (tarjetas) + detalle (visor de PDF) de reportes
 │   ├── radar/              # Radar de mercado + feed de noticias
 │   ├── calculadora/        # Interés compuesto (client)
 │   ├── glosario/           # Glosario con acordeón (client)
+│   ├── carrito/            # Carrito de análisis pagos (client, localStorage — sin checkout todavía)
 │   └── registro/           # Alta de usuario (Supabase Auth)
 ├── components/
-│   ├── layout/             # Navbar, footer
-│   ├── ui/                 # Disclaimer, badges, headers
-│   ├── analisis/           # ReportHtml: wrapper de HTML del admin
+│   ├── layout/             # Navbar, footer, ticker tape
+│   ├── ui/                 # Disclaimer, badges, headers, reveal (scroll-in)
+│   ├── analisis/           # ReportCard: tarjeta con precio o link al PDF
+│   ├── cart/                # AddToCartButton, CartButton (navbar)
 │   ├── radar/              # IndicatorCard, MarketConclusions, NewsFeed
 │   ├── calculadora/        # CompoundCalculator (client, Recharts)
 │   ├── glosario/           # TermAccordion (client)
@@ -51,11 +53,23 @@ src/
 │   ├── api.ts              # Yahoo Finance, DolarApi, ArgentinaDatos, FRED
 │   ├── evaluator.ts        # Motor de lógica → conclusiones automáticas
 │   ├── rss.ts              # Agregador de feeds RSS financieros
-│   ├── supabase/           # Clientes browser/server
+│   ├── cart-context.tsx    # Carrito: Context + localStorage
+│   ├── supabase/           # Clientes browser/server/admin + storage.ts (buckets de PDFs)
 │   ├── types.ts            # Tipos compartidos
 │   └── utils.ts            # cn(), formateadores es-AR
-└── data/                   # Glosario y reportes (futuro: tablas Supabase)
+└── data/                   # Glosario (futuro: tabla Supabase)
 ```
+
+## Análisis en PDF y carrito
+
+Los reportes de `/analisis` ya no son HTML embebido: el admin sube un PDF con
+metadata (título, subtítulo, sector, gratis/pago, precio). Los gratuitos van
+al bucket público `reports-free` de Supabase Storage y se ven/descargan
+directo. Los pagos van a `reports-paid` (bucket **privado** desde el día
+uno), y por ahora solo se pueden agregar a un carrito local (localStorage,
+sin backend) — todavía no hay pasarela de pago conectada, así que ningún PDF
+pago se entrega hasta que se sume esa etapa. Ver `supabase/schema.sql` para
+el modelo de datos completo.
 
 ## Fuentes de datos
 

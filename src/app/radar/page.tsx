@@ -6,6 +6,7 @@ import { IndicatorCard } from "@/components/radar/indicator-card";
 import { MarketConclusions } from "@/components/radar/market-conclusions";
 import { NewsFeed } from "@/components/radar/news-feed";
 import { SectionHeader } from "@/components/ui/section-header";
+import { Reveal } from "@/components/ui/reveal";
 
 export const metadata: Metadata = {
   title: "Radar de mercado",
@@ -60,16 +61,16 @@ export default async function RadarPage() {
       </section>
 
       {/* ── Conclusiones del motor de lógica ───────────────────────────── */}
-      <section className="mt-12" aria-label="Conclusiones automáticas">
-        <h2 className="mb-4 text-xl font-semibold tracking-tight">
+      <Reveal className="mt-12" as="section" aria-label="Conclusiones automáticas">
+        <h2 className="mb-4 font-serif text-[22px] font-medium tracking-tight">
           Lectura automática del mercado
         </h2>
         <MarketConclusions conclusions={conclusions} overall={overall} />
-      </section>
+      </Reveal>
 
       {/* ── Feed de noticias (inmediatamente debajo del radar) ─────────── */}
-      <section id="noticias" className="mt-14 scroll-mt-20" aria-label="Noticias financieras">
-        <h2 className="mb-1 text-xl font-semibold tracking-tight">
+      <Reveal className="mt-14 scroll-mt-20" id="noticias" as="section" aria-label="Noticias financieras">
+        <h2 className="mb-1 font-serif text-[22px] font-medium tracking-tight">
           Noticias financieras
         </h2>
         <p className="mb-5 text-sm text-muted">
@@ -79,7 +80,7 @@ export default async function RadarPage() {
         <Suspense fallback={<NewsFallback />}>
           <NewsFeed />
         </Suspense>
-      </section>
+      </Reveal>
     </div>
   );
 }

@@ -8,7 +8,7 @@ export function IndicatorCard({ indicator }: { indicator: MarketIndicator }) {
   const direction = pct === undefined ? "flat" : pct > 0.02 ? "up" : pct < -0.02 ? "down" : "flat";
 
   return (
-    <div className="rounded-lg border border-border bg-surface p-4">
+    <div className="card-hover rounded-lg border border-border bg-surface p-4">
       <div className="flex items-start justify-between gap-2">
         <div>
           <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-muted">

@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
-import { Inter, IBM_Plex_Mono } from "next/font/google";
+import { Inter, IBM_Plex_Mono, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
+import { getMarketSnapshot } from "@/lib/api";
+import { CartProvider } from "@/lib/cart-context";
 
 /*
- * Tipografía:
- *  - Inter (sans elegante) → lectura general, titulares, UI.
- *  - IBM Plex Mono (monospace rigurosa) → tablas, cotizaciones y datos financieros.
+ * Tipografía (rediseño editorial estilo Financial Times):
+ *  - Source Serif 4 → títulos (H1/H2), nombre de marca y subtítulos de tarjeta.
+ *  - Inter (sans) → texto de cuerpo y UI general.
+ *  - IBM Plex Mono → cifras, tickers, labels uppercase y metadatos.
  */
 const inter = Inter({
   variable: "--font-inter",
@@ -22,6 +25,14 @@ const plexMono = IBM_Plex_Mono({
   display: "swap",
 });
 
+const sourceSerif = Source_Serif_4({
+  variable: "--font-source-serif",
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: {
     default: "inversiondevalor — Análisis institucionales, simplificados",
@@ -31,19 +42,28 @@ export const metadata: Metadata = {
     "Plataforma de análisis fundamental, radar de mercado y educación financiera para inversores novatos e intermedios. Ningún contenido constituye recomendación de inversión.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Se pide una sola vez acá (Server Component) y se pasa como prop: el
+  // ticker tape del navbar es solo presentacional, no vuelve a pedir datos.
+  // Usa el mismo caché ISR de 5 minutos que ya consume /radar.
+  const snapshot = await getMarketSnapshot();
+
   return (
     <html lang="es">
-      <body className={`${inter.variable} ${plexMono.variable} antialiased`}>
-        <div className="flex min-h-screen flex-col">
-          <Navbar />
-          <main className="flex-1">{children}</main>
-          <Footer />
-        </div>
+      <body
+        className={`${inter.variable} ${plexMono.variable} ${sourceSerif.variable} antialiased`}
+      >
+        <CartProvider>
+          <div className="flex min-h-screen flex-col">
+            <Navbar indicators={snapshot.indicators} />
+            <main className="flex-1">{children}</main>
+            <Footer />
+          </div>
+        </CartProvider>
       </body>
     </html>
   );

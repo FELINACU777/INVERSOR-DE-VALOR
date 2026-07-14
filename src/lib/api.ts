@@ -2,8 +2,8 @@
  * Servicios de datos de mercado (solo servidor).
  *
  * Fuentes:
- *  - Yahoo Finance (endpoint público v8/chart): VIX, Brent, S&P 500, NASDAQ,
- *    tasas 10Y, bonos 20Y (proxy ETF TLT) y BTC.
+ *  - Yahoo Finance (endpoint público v8/chart): VIX, Brent, S&P 500, MERVAL,
+ *    NASDAQ, tasas 10Y, bonos 20Y (proxy ETF TLT) y BTC.
  *  - DolarApi (ecosistema Dolarito/DolarApp): oficial, MEP, CCL, blue.
  *  - ArgentinaDatos: riesgo país (EMBI Argentina).
  *  - FRED (opcional, requiere FRED_API_KEY): balance de la Fed (WALCL) como
@@ -45,6 +45,7 @@ const YAHOO_INDICATORS: YahooDef[] = [
   { id: "vix", symbol: "^VIX", label: "VIX", sublabel: "Índice de volatilidad", unit: "pts", fallback: 16.5 },
   { id: "brent", symbol: "BZ=F", label: "BRENT", sublabel: "Petróleo, futuro", unit: "USD/bbl", fallback: 78.0 },
   { id: "spx", symbol: "^GSPC", label: "S&P 500", sublabel: "EE. UU. large cap", unit: "pts", fallback: 5600 },
+  { id: "merval", symbol: "^MERV", label: "MERVAL", sublabel: "Panel líder, Bolsa de Bs. As.", unit: "pts", fallback: 1620000 },
   { id: "nasdaq", symbol: "^IXIC", label: "NASDAQ", sublabel: "Composite", unit: "pts", fallback: 18200 },
   { id: "us10y", symbol: "^TNX", label: "Bonos 10Y", sublabel: "Rendimiento Tesoro EE. UU.", unit: "%", fallback: 4.3 },
   { id: "us20y", symbol: "TLT", label: "Bonos 20Y", sublabel: "Proxy ETF TLT (20+ años)", unit: "USD", fallback: 92.0 },
@@ -296,4 +297,28 @@ export async function getMarketSnapshot(): Promise<MarketSnapshot> {
     dolares,
     generatedAt: nowIso(),
   };
+}
+
+/** Serie de cierres diarios del último mes, para el mini-gráfico del hero. */
+const SPX_SPARKLINE_FALLBACK = [
+  5290, 5310, 5265, 5330, 5350, 5340, 5375, 5360, 5390, 5410, 5395, 5420,
+  5440, 5430, 5460, 5480, 5470, 5500, 5490, 5520, 5540, 5560,
+];
+
+/** Cierres diarios del S&P 500 (~1 mes) para el sparkline animado del hero. */
+export async function fetchSpxSparkline(): Promise<number[]> {
+  try {
+    const res = await fetch(
+      `${YAHOO_BASE}/%5EGSPC?interval=1d&range=1mo`,
+      { headers: FETCH_HEADERS, next: { revalidate: REVALIDATE_SECONDS } }
+    );
+    if (!res.ok) throw new Error(`Yahoo ^GSPC sparkline: HTTP ${res.status}`);
+    const json = await res.json();
+    const closes: (number | null)[] =
+      json?.chart?.result?.[0]?.indicators?.quote?.[0]?.close ?? [];
+    const clean = closes.filter((v): v is number => typeof v === "number");
+    return clean.length >= 5 ? clean : SPX_SPARKLINE_FALLBACK;
+  } catch {
+    return SPX_SPARKLINE_FALLBACK;
+  }
 }

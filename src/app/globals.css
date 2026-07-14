@@ -1,35 +1,39 @@
 @import "tailwindcss";
 
 /*
- * Sistema de diseño — inspiración Financial Times, modo oscuro.
+ * Sistema de diseño — rediseño editorial estilo Financial Times, modo claro.
  * Tokens semánticos: nunca usar colores crudos en componentes,
  * siempre estas variables (positive / warning / negative / brand).
  */
 :root {
-  --background: #0b0e13;
-  --surface: #11161d;
-  --surface-raised: #171e27;
-  --border: #232b36;
-  --border-strong: #323d4b;
+  --background: #f8f4ea;
+  --surface: #ffffff;
+  --surface-raised: #f4eeda;
+  --border: #e2d8bf;
+  --border-strong: #d8cba9;
 
-  --foreground: #e8eaed;
-  --muted: #8d97a5;
-  --faint: #5c6672;
+  --foreground: #181c1f;
+  --muted: #4a5158;
+  --faint: #8a8168;
 
-  /* Acento de marca: teal editorial (guiño al FT) */
-  --brand: #37b3aa;
-  --brand-dim: #1e6d68;
+  /* Acento de marca: terracota editorial (guiño al FT) */
+  --brand: #b0522f;
+  --brand-hover: #c96442;
+  --brand-dim: #7a3820;
+
+  /* Acento oscuro: nav/CTA secundarios, footer del hero card, admin */
+  --ink: #181c1f;
 
   /* Semánticos financieros */
-  --positive: #3fb68b;
-  --positive-dim: #14352a;
-  --warning: #e0a83e;
-  --warning-dim: #38290e;
-  --negative: #e5484d;
-  --negative-dim: #3a1519;
+  --positive: #2f9e75;
+  --positive-dim: #e6f4ee;
+  --warning: #a3660f;
+  --warning-dim: #fbf1de;
+  --negative: #c1483f;
+  --negative-dim: #fceceb;
 
-  /* Papel FT para detalles editoriales (logo, kickers) */
-  --paper: #f2e3d5;
+  /* Footer: mismo border, fondo un poco más oscuro que el body */
+  --footer-bg: #f1ead9;
 }
 
 @theme inline {
@@ -42,21 +46,29 @@
   --color-muted: var(--muted);
   --color-faint: var(--faint);
   --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
   --color-brand-dim: var(--brand-dim);
+  --color-ink: var(--ink);
   --color-positive: var(--positive);
   --color-positive-dim: var(--positive-dim);
   --color-warning: var(--warning);
   --color-warning-dim: var(--warning-dim);
   --color-negative: var(--negative);
   --color-negative-dim: var(--negative-dim);
-  --color-paper: var(--paper);
+  --color-footer-bg: var(--footer-bg);
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, "SF Mono", monospace;
+  --font-serif: var(--font-source-serif), "Source Serif 4", Georgia, "Times New Roman", serif;
+
+  /* Radios editoriales: 3-6px (nunca pill excepto badges/chips). */
+  --radius-md: 5px;
+  --radius-lg: 6px;
+  --radius-xl: 6px;
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
   scroll-behavior: smooth;
 }
 
@@ -69,9 +81,90 @@ body {
 }
 
 ::selection {
-  background: var(--brand-dim);
-  color: var(--foreground);
+  background: var(--brand);
+  color: #fff;
 }
 
 /* Scrollbars sobrios */
 * { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+
+/* ── Animaciones ─────────────────────────────────────────────────────────
+ * fadeUp: entrada de hero y secciones reveladas al hacer scroll.
+ * ticker: cinta de cotizaciones, loop infinito.
+ * drawLine: "dibujado" de gráficos SVG (stroke-dashoffset animado).
+ * tickPulse: parpadeo sutil para indicadores "en vivo".
+ */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes drawLine {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes tickPulse {
+  0%, 100% { opacity: .55; }
+  50% { opacity: 1; }
+}
+
+.fade-up {
+  opacity: 0;
+  animation: fadeUp .6s ease both;
+}
+.fade-up-1 { animation-delay: .05s; }
+.fade-up-2 { animation-delay: .12s; }
+.fade-up-3 { animation-delay: .18s; }
+.fade-up-4 { animation-delay: .26s; }
+.fade-up-5 { animation-delay: .34s; }
+.fade-up-6 { animation-delay: .45s; }
+
+/* Se activa vía IntersectionObserver (componente <Reveal>): arranca oculto,
+   el observer agrega .is-visible cuando entra en viewport. */
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity .7s ease, transform .7s ease;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.ticker-track {
+  animation: ticker 26s linear infinite;
+}
+
+.draw-in {
+  stroke-dashoffset: var(--draw-length, 1000);
+  stroke-dasharray: var(--draw-length, 1000);
+  animation: drawLine 1.5s ease forwards;
+}
+
+/* Elevación de tarjetas al hover: lift + sombra sutil. */
+.card-hover {
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(24, 28, 31, .07);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-up,
+  .fade-up-1, .fade-up-2, .fade-up-3, .fade-up-4, .fade-up-5, .fade-up-6,
+  .reveal,
+  .ticker-track,
+  .draw-in {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+  .card-hover:hover {
+    transform: none;
+  }
+}

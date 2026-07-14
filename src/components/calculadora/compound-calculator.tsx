@@ -147,7 +147,7 @@ export function CompoundCalculator() {
           </div>
           <div className="flex justify-between">
             <span className="text-muted">Interés generado</span>
-            <span className="text-positive">{fmtMoney(last.interes)}</span>
+            <span className="text-brand">{fmtMoney(last.interes)}</span>
           </div>
           <div className="flex justify-between border-t border-border pt-2 text-base">
             <span className="font-medium">Capital final</span>
@@ -172,12 +172,12 @@ export function CompoundCalculator() {
             <AreaChart data={data} margin={{ top: 8, right: 8, left: 8, bottom: 0 }}>
               <defs>
                 <linearGradient id="fillAportado" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--muted)" stopOpacity={0.35} />
-                  <stop offset="100%" stopColor="var(--muted)" stopOpacity={0.05} />
+                  <stop offset="0%" stopColor="var(--faint)" stopOpacity={0.35} />
+                  <stop offset="100%" stopColor="var(--faint)" stopOpacity={0.05} />
                 </linearGradient>
                 <linearGradient id="fillInteres" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--positive)" stopOpacity={0.45} />
-                  <stop offset="100%" stopColor="var(--positive)" stopOpacity={0.05} />
+                  <stop offset="0%" stopColor="var(--brand)" stopOpacity={0.45} />
+                  <stop offset="100%" stopColor="var(--brand)" stopOpacity={0.05} />
                 </linearGradient>
               </defs>
               <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
@@ -223,7 +223,7 @@ export function CompoundCalculator() {
                 type="monotone"
                 dataKey="aportado"
                 stackId="capital"
-                stroke="var(--muted)"
+                stroke="var(--faint)"
                 strokeWidth={1.5}
                 fill="url(#fillAportado)"
                 name="aportado"
@@ -232,7 +232,7 @@ export function CompoundCalculator() {
                 type="monotone"
                 dataKey="interes"
                 stackId="capital"
-                stroke="var(--positive)"
+                stroke="var(--brand)"
                 strokeWidth={1.5}
                 fill="url(#fillInteres)"
                 name="interes"
@@ -242,10 +242,10 @@ export function CompoundCalculator() {
         </div>
         <div className="mt-3 flex gap-5 font-mono text-xs text-muted">
           <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-muted" /> Capital aportado
+            <span className="h-2 w-2 rounded-full bg-faint" /> Capital aportado
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-positive" /> Interés compuesto
+            <span className="h-2 w-2 rounded-full bg-brand" /> Interés compuesto
           </span>
         </div>
       </div>

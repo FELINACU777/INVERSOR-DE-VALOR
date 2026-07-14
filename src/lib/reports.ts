@@ -1,24 +1,41 @@
 import { getSupabasePublicClient } from "@/lib/supabase/public";
-import type { Report, Sentiment } from "@/lib/types";
+import { publicPdfUrl } from "@/lib/supabase/storage";
+import type { Currency, Report, Sentiment } from "@/lib/types";
 
 interface ReportRow {
   id: string;
   slug: string;
   title: string;
+  subtitle: string | null;
   summary: string | null;
+  sector: string | null;
   sentiment: Sentiment | null;
-  html_content: string;
+  is_free: boolean;
+  price: number | null;
+  currency: Currency | null;
+  pdf_path: string;
   published_at: string;
 }
+
+const SELECT_COLUMNS =
+  "id, slug, title, subtitle, summary, sector, sentiment, is_free, price, currency, pdf_path, published_at";
 
 function mapRow(row: ReportRow): Report {
   return {
     id: row.id,
     slug: row.slug,
     title: row.title,
+    subtitle: row.subtitle ?? "",
     summary: row.summary ?? "",
+    sector: row.sector ?? "",
     sentiment: row.sentiment,
-    html: row.html_content,
+    isFree: row.is_free,
+    price: row.price,
+    currency: row.currency,
+    pdfPath: row.pdf_path,
+    // Los pagos no resuelven URL todavía: no hay forma de verificar compra
+    // sin pasarela de pago. Ver components/analisis/report-card.tsx.
+    pdfUrl: row.is_free ? publicPdfUrl(row.pdf_path) : "",
     publishedAt: row.published_at,
   };
 }
@@ -30,7 +47,7 @@ export async function getReports(): Promise<Report[]> {
 
   const { data, error } = await supabase
     .from("reports")
-    .select("id, slug, title, summary, sentiment, html_content, published_at")
+    .select(SELECT_COLUMNS)
     .order("published_at", { ascending: false });
 
   if (error || !data) return [];
@@ -43,7 +60,7 @@ export async function getReportBySlug(slug: string): Promise<Report | null> {
 
   const { data, error } = await supabase
     .from("reports")
-    .select("id, slug, title, summary, sentiment, html_content, published_at")
+    .select(SELECT_COLUMNS)
     .eq("slug", slug)
     .maybeSingle();
 

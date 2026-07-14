@@ -12,9 +12,3 @@ export function slugify(input: string): string {
     .replace(/(^-|-$)/g, "")
     .slice(0, 80);
 }
-
-/** Extrae el contenido de <title> de un documento HTML, si existe. */
-export function extractHtmlTitle(html: string): string | null {
-  const match = html.match(/<title[^>]*>([^<]*)<\/title>/i);
-  return match ? match[1].trim() : null;
-}

@@ -4,15 +4,17 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { destroyAdminSession, isAdminSession, requireAdmin } from "@/lib/admin-auth";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
-import { slugify, extractHtmlTitle } from "@/lib/slug";
-import type { Sentiment } from "@/lib/types";
+import { buildPdfPath, deleteReportPdf, uploadReportPdf } from "@/lib/supabase/storage";
+import { slugify } from "@/lib/slug";
+import type { Currency, Sentiment } from "@/lib/types";
 
 export interface UploadState {
   error?: string;
 }
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
+const MAX_FILE_SIZE = 20 * 1024 * 1024; // 20 MB
 const SENTIMENTS: Sentiment[] = ["positive", "neutral", "negative"];
+const CURRENCIES: Currency[] = ["ARS", "USD"];
 
 async function uniqueSlug(
   supabase: ReturnType<typeof getSupabaseAdminClient>,
@@ -41,25 +43,41 @@ export async function uploadReport(
 
   const file = formData.get("file");
   if (!(file instanceof File) || file.size === 0) {
-    return { error: "Seleccioná un archivo .html." };
+    return { error: "Seleccioná un archivo .pdf." };
   }
-  if (!/\.html?$/i.test(file.name)) {
-    return { error: "El archivo debe tener extensión .html." };
+  if (!/\.pdf$/i.test(file.name) || file.type !== "application/pdf") {
+    return { error: "El archivo debe ser un PDF." };
   }
   if (file.size > MAX_FILE_SIZE) {
-    return { error: "El archivo supera el límite de 5 MB." };
+    return { error: "El archivo supera el límite de 20 MB." };
   }
 
-  const rawHtml = await file.text();
-
-  const titleInput = String(formData.get("title") ?? "").trim();
-  const title =
-    titleInput || extractHtmlTitle(rawHtml) || file.name.replace(/\.html?$/i, "");
+  const title = String(formData.get("title") ?? "").trim();
+  if (!title) {
+    return { error: "El título es obligatorio." };
+  }
+  const subtitle = String(formData.get("subtitle") ?? "").trim();
+  const sector = String(formData.get("sector") ?? "").trim();
   const summary = String(formData.get("summary") ?? "").trim();
   const sentimentInput = String(formData.get("sentiment") ?? "");
   const sentiment = (SENTIMENTS as string[]).includes(sentimentInput)
     ? (sentimentInput as Sentiment)
     : null;
+
+  const isFree = formData.get("pricing") !== "paid";
+  let price: number | null = null;
+  let currency: Currency | null = null;
+  if (!isFree) {
+    const priceInput = Number(formData.get("price"));
+    if (!Number.isFinite(priceInput) || priceInput <= 0) {
+      return { error: "Ingresá un precio válido para un análisis pago." };
+    }
+    price = priceInput;
+    const currencyInput = String(formData.get("currency") ?? "");
+    currency = (CURRENCIES as string[]).includes(currencyInput)
+      ? (currencyInput as Currency)
+      : "ARS";
+  }
 
   const supabase = getSupabaseAdminClient();
   if (!supabase) {
@@ -70,15 +88,28 @@ export async function uploadReport(
   }
 
   const slug = await uniqueSlug(supabase, slugify(title));
+  const pdfPath = buildPdfPath(slug);
+
+  const uploadError = await uploadReportPdf(supabase, file, pdfPath, isFree);
+  if (uploadError) {
+    return { error: `No se pudo subir el PDF: ${uploadError}` };
+  }
 
   const { error } = await supabase.from("reports").insert({
     slug,
     title,
+    subtitle,
     summary,
+    sector,
     sentiment,
-    html_content: rawHtml,
+    is_free: isFree,
+    price,
+    currency,
+    pdf_path: pdfPath,
   });
   if (error) {
+    // El archivo ya se subió: si la fila falla, no lo dejamos huérfano en Storage.
+    await deleteReportPdf(supabase, pdfPath, isFree);
     return { error: `No se pudo guardar el reporte: ${error.message}` };
   }
 
@@ -94,7 +125,17 @@ export async function deleteReport(id: string): Promise<void> {
   const supabase = getSupabaseAdminClient();
   if (!supabase) return;
 
+  const { data: report } = await supabase
+    .from("reports")
+    .select("pdf_path, is_free")
+    .eq("id", id)
+    .maybeSingle();
+
   await supabase.from("reports").delete().eq("id", id);
+  if (report) {
+    await deleteReportPdf(supabase, report.pdf_path, report.is_free);
+  }
+
   revalidatePath("/analisis");
   revalidatePath("/admin");
 }

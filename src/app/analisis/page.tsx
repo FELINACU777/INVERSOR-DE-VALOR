@@ -1,11 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowRight, FileX } from "lucide-react";
+import { FileX } from "lucide-react";
 import { getReports } from "@/lib/reports";
 import { SectionHeader } from "@/components/ui/section-header";
-import { SentimentBadge } from "@/components/ui/badge";
-import { fmtDate } from "@/lib/utils";
-import type { Sentiment } from "@/lib/types";
+import { ReportCard } from "@/components/analisis/report-card";
 
 export const metadata: Metadata = {
   title: "Análisis fundamentales",
@@ -14,12 +11,6 @@ export const metadata: Metadata = {
 };
 
 export const revalidate = 60;
-
-const VERDICT_LABEL: Record<Sentiment, string> = {
-  positive: "Constructivo",
-  neutral: "Neutral",
-  negative: "Cauteloso",
-};
 
 export default async function AnalisisPage() {
   const reports = await getReports();
@@ -41,38 +32,12 @@ export default async function AnalisisPage() {
           </p>
         </div>
       ) : (
+        // Un solo listado, más nuevo primero (ya viene ordenado de
+        // getReports()): cada análisis nuevo se agrega debajo del anterior,
+        // sea gratis o pago.
         <div className="mt-10 grid gap-4 lg:grid-cols-2">
           {reports.map((report) => (
-            <Link
-              key={report.slug}
-              href={`/analisis/${report.slug}`}
-              className="group flex flex-col rounded-lg border border-border bg-surface p-5 transition-colors hover:border-brand/50 hover:bg-surface-raised"
-            >
-              <div className="flex items-center justify-between gap-3">
-                <span className="font-mono text-xs text-faint">
-                  {fmtDate(report.publishedAt)}
-                </span>
-                {report.sentiment && (
-                  <SentimentBadge sentiment={report.sentiment}>
-                    {VERDICT_LABEL[report.sentiment]}
-                  </SentimentBadge>
-                )}
-              </div>
-              <h2 className="mt-3 font-medium leading-snug tracking-tight group-hover:text-brand">
-                {report.title}
-              </h2>
-              {report.summary && (
-                <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">
-                  {report.summary}
-                </p>
-              )}
-              <div className="mt-4 flex items-center justify-end border-t border-border pt-3 font-mono text-xs text-faint">
-                <span className="inline-flex items-center gap-1 transition-colors group-hover:text-brand">
-                  Leer reporte
-                  <ArrowRight className="h-3 w-3" aria-hidden />
-                </span>
-              </div>
-            </Link>
+            <ReportCard key={report.slug} report={report} />
           ))}
         </div>
       )}

@@ -50,20 +50,36 @@ export interface NewsItem {
   excerpt: string;
 }
 
+/** Moneda de los análisis pagos. */
+export type Currency = "ARS" | "USD";
+
 /**
- * Reporte cargado por el admin desde /admin. Puede cubrir un solo activo o
- * una cartera completa, por eso no lleva ticker/company fijos: esa
- * información, si existe, ya está dentro del propio HTML subido.
+ * Reporte cargado por el admin desde /admin como archivo PDF. Puede cubrir
+ * un solo activo o una cartera completa, por eso no lleva ticker/company
+ * fijos: esa información, si existe, va en el propio PDF.
  */
 export interface Report {
   id: string;
   slug: string;
   title: string;
+  subtitle: string;
   summary: string;
+  sector: string;
   publishedAt: string;
   sentiment: Sentiment | null;
-  /** HTML subido por el admin (fragmento o documento completo). Se renderiza en un iframe aislado. */
-  html: string;
+  /** Si es false, price y currency deben estar cargados. */
+  isFree: boolean;
+  price: number | null;
+  currency: Currency | null;
+  /** Ruta dentro del bucket de Storage (reports-free o reports-paid), no la URL completa. */
+  pdfPath: string;
+  /**
+   * URL para ver/descargar el PDF. Para los gratuitos es una URL pública
+   * directa (bucket público). Para los pagos queda vacía hasta que exista
+   * una compra confirmada — hoy no hay pasarela de pago, así que nunca se
+   * resuelve todavía (ver components/analisis/report-card.tsx).
+   */
+  pdfUrl: string;
 }
 
 /** Término del glosario financiero. */

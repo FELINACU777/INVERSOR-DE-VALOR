@@ -3,13 +3,13 @@ import { Disclaimer } from "@/components/ui/disclaimer";
 
 export function Footer() {
   return (
-    <footer className="mt-16 border-t border-border bg-surface">
+    <footer className="mt-16 border-t border-border bg-footer-bg">
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <Disclaimer />
 
-        <div className="mt-8 grid gap-8 sm:grid-cols-3">
+        <div className="mt-8 grid gap-8 sm:grid-cols-3 lg:grid-cols-[1.3fr_1fr_1fr]">
           <div>
-            <p className="text-sm font-semibold tracking-tight">
+            <p className="font-serif text-base font-semibold tracking-tight">
               inversion<span className="text-brand">de</span>valor
             </p>
             <p className="mt-2 text-sm leading-relaxed text-muted">
