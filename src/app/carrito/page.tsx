@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ShoppingCart, X } from "lucide-react";
 import { useCart } from "@/lib/cart-context";
 import { SectionHeader } from "@/components/ui/section-header";
+import { CheckoutButton } from "@/components/cart/checkout-button";
 import { fmtPrice } from "@/lib/utils";
 import type { Currency } from "@/lib/types";
 
@@ -15,7 +16,7 @@ export default function CarritoPage() {
       <SectionHeader
         kicker="Carrito"
         title="Tu carrito"
-        description="Los análisis que agregaste. El pago todavía no está habilitado — esta pantalla te permite revisar la selección mientras terminamos de conectar el checkout."
+        description="Revisá tu selección y finalizá la compra: se abre WhatsApp para coordinar el pago por transferencia."
       />
 
       {items.length === 0 ? (
@@ -73,14 +74,9 @@ export default function CarritoPage() {
               ))}
             </div>
 
-            <button
-              type="button"
-              disabled
-              title="El checkout de pago todavía no está conectado"
-              className="mt-4 w-full cursor-not-allowed rounded-[3px] bg-ink px-5 py-3 text-sm font-semibold text-background opacity-50"
-            >
-              Finalizar compra — próximamente
-            </button>
+            <div className="mt-4">
+              <CheckoutButton />
+            </div>
           </div>
         </div>
       )}
