@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TickerTape } from "@/components/layout/ticker-tape";
 import { CartButton } from "@/components/cart/cart-button";
+import { LogoutButton } from "@/components/auth/logout-button";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { MarketIndicator } from "@/lib/types";
 
 const NAV_LINKS = [
@@ -16,15 +18,36 @@ const NAV_LINKS = [
   { href: "/glosario", label: "Glosario" },
 ];
 
-// Registro y Admin usan un header simplificado (sin ticker ni CTA de alta),
-// según el brief de rediseño: son pantallas "de salida" del flujo, no de
-// navegación exploratoria.
-const SIMPLE_HEADER_PREFIXES = ["/registro", "/admin"];
+// Registro, Login y Admin usan un header simplificado (sin ticker ni CTA de
+// alta), según el brief de rediseño: son pantallas "de salida" del flujo,
+// no de navegación exploratoria.
+const SIMPLE_HEADER_PREFIXES = ["/registro", "/login", "/admin"];
 
 export function Navbar({ indicators }: { indicators: MarketIndicator[] }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [userEmail, setUserEmail] = useState<string | null>(null);
   const simple = SIMPLE_HEADER_PREFIXES.some((p) => pathname.startsWith(p));
+
+  // La sesión se resuelve acá, del lado del cliente, y no en el layout del
+  // servidor: así el resto del sitio (/, /analisis, /radar…) puede seguir
+  // siendo estático/ISR sin depender de cookies() en cada request. Es la
+  // misma cookie de todas formas — @supabase/ssr la sincroniza entre
+  // cliente y servidor, acá solo la leemos sin forzar renderizado dinámico.
+  useEffect(() => {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) return;
+
+    supabase.auth.getSession().then(({ data }) => {
+      setUserEmail(data.session?.user.email ?? null);
+    });
+
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUserEmail(session?.user.email ?? null);
+    });
+
+    return () => listener.subscription.unsubscribe();
+  }, []);
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background/92 backdrop-blur-md">
@@ -53,12 +76,32 @@ export function Navbar({ indicators }: { indicators: MarketIndicator[] }) {
               );
             })}
             <CartButton />
-            <Link
-              href="/registro"
-              className="rounded-[3px] bg-ink px-[18px] py-2.5 text-[13.5px] font-semibold text-background transition-colors hover:bg-brand"
-            >
-              Crear cuenta
-            </Link>
+            {userEmail ? (
+              <div className="flex items-center gap-3">
+                <span
+                  className="max-w-[140px] truncate text-sm text-muted"
+                  title={userEmail}
+                >
+                  {userEmail}
+                </span>
+                <LogoutButton className="rounded-[3px] border border-border px-3 py-1.5 text-sm text-muted transition-colors hover:text-foreground" />
+              </div>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className="text-sm font-medium text-muted transition-colors hover:text-foreground"
+                >
+                  Iniciar sesión
+                </Link>
+                <Link
+                  href="/registro"
+                  className="rounded-[3px] bg-ink px-[18px] py-2.5 text-[13.5px] font-semibold text-background transition-colors hover:bg-brand"
+                >
+                  Crear cuenta
+                </Link>
+              </>
+            )}
           </nav>
         )}
 
@@ -95,15 +138,35 @@ export function Navbar({ indicators }: { indicators: MarketIndicator[] }) {
                 </Link>
               </li>
             ))}
-            <li className="pt-2">
-              <Link
-                href="/registro"
-                onClick={() => setOpen(false)}
-                className="block rounded-[3px] bg-ink px-3 py-2 text-center text-sm font-semibold text-background"
-              >
-                Crear cuenta
-              </Link>
-            </li>
+            {userEmail ? (
+              <li className="flex items-center justify-between gap-3 px-3 pt-2">
+                <span className="truncate text-sm text-muted" title={userEmail}>
+                  {userEmail}
+                </span>
+                <LogoutButton className="shrink-0 rounded-[3px] border border-border px-3 py-1.5 text-sm text-muted" />
+              </li>
+            ) : (
+              <>
+                <li>
+                  <Link
+                    href="/login"
+                    onClick={() => setOpen(false)}
+                    className="block rounded px-3 py-2 text-sm text-muted hover:bg-surface-raised hover:text-foreground"
+                  >
+                    Iniciar sesión
+                  </Link>
+                </li>
+                <li className="pt-2">
+                  <Link
+                    href="/registro"
+                    onClick={() => setOpen(false)}
+                    className="block rounded-[3px] bg-ink px-3 py-2 text-center text-sm font-semibold text-background"
+                  >
+                    Crear cuenta
+                  </Link>
+                </li>
+              </>
+            )}
           </ul>
         </nav>
       )}

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { SignupForm } from "@/components/auth/signup-form";
 import { SectionHeader } from "@/components/ui/section-header";
 
@@ -17,6 +18,12 @@ export default function RegistroPage() {
       />
       <div className="mt-8 rounded-lg border border-border bg-surface p-6">
         <SignupForm />
+        <p className="mt-6 text-center text-sm text-muted">
+          ¿Ya tenés cuenta?{" "}
+          <Link href="/login" className="font-medium text-brand hover:underline">
+            Iniciá sesión
+          </Link>
+        </p>
       </div>
     </div>
   );

@@ -50,6 +50,13 @@ export default async function RootLayout({
   // Se pide una sola vez acá (Server Component) y se pasa como prop: el
   // ticker tape del navbar es solo presentacional, no vuelve a pedir datos.
   // Usa el mismo caché ISR de 5 minutos que ya consume /radar.
+  //
+  // A propósito NO se resuelve la sesión de usuario acá: layout.tsx es
+  // compartido por todo el sitio, así que si este Server Component leyera
+  // cookies() (vía getCurrentUser()), Next.js pierde el ISR de TODAS las
+  // páginas, no solo de esta. El estado de sesión del navbar se resuelve
+  // del lado del cliente (ver Navbar) — es exactamente la misma cookie,
+  // pero leída sin forzar renderizado dinámico del layout.
   const snapshot = await getMarketSnapshot();
 
   return (
