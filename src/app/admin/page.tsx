@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/admin-auth";
 import { logout } from "@/app/admin/actions";
 import { getReports } from "@/lib/reports";
+import { getOrders } from "@/lib/orders";
 import { UploadForm } from "@/components/admin/upload-form";
 import { ReportRow } from "@/components/admin/report-row";
+import { OrderRow } from "@/components/admin/order-row";
 
 export const metadata: Metadata = {
   title: "Panel de administración",
@@ -12,7 +14,9 @@ export const metadata: Metadata = {
 
 export default async function AdminPage() {
   await requireAdmin();
-  const reports = await getReports();
+  const [reports, orders] = await Promise.all([getReports(), getOrders()]);
+  const pendingOrders = orders.filter((o) => o.status === "pendiente");
+  const resolvedOrders = orders.filter((o) => o.status !== "pendiente");
 
   return (
     <div>
@@ -65,6 +69,36 @@ export default async function AdminPage() {
             </ul>
           )}
         </div>
+
+        <div className="mt-12">
+          <h2 className="mb-4 font-serif text-lg font-medium tracking-tight">
+            Órdenes pendientes ({pendingOrders.length})
+          </h2>
+          {pendingOrders.length === 0 ? (
+            <p className="rounded-lg border border-dashed border-border bg-surface px-5 py-8 text-center text-sm text-muted">
+              No hay órdenes esperando confirmación.
+            </p>
+          ) : (
+            <ul className="space-y-3">
+              {pendingOrders.map((order) => (
+                <OrderRow key={order.id} order={order} />
+              ))}
+            </ul>
+          )}
+        </div>
+
+        {resolvedOrders.length > 0 && (
+          <div className="mt-12">
+            <h2 className="mb-4 font-serif text-lg font-medium tracking-tight">
+              Historial de órdenes ({resolvedOrders.length})
+            </h2>
+            <ul className="space-y-3">
+              {resolvedOrders.map((order) => (
+                <OrderRow key={order.id} order={order} />
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
     </div>
   );

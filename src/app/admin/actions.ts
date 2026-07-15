@@ -144,3 +144,40 @@ export async function logout(): Promise<void> {
   await destroyAdminSession();
   redirect("/admin/login");
 }
+
+/**
+ * Aprobar/rechazar es sobre la orden completa (no ítem por ítem): una orden
+ * = una sola transferencia que vos verificaste a mano en tu banco. Al
+ * aprobar, todos los análisis de esa orden quedan desbloqueados para el
+ * comprador (ver Etapa 5, /api/reports/[slug]/download, que va a chequear
+ * este status).
+ */
+export async function approveOrder(orderId: string): Promise<void> {
+  await requireAdmin();
+
+  const supabase = getSupabaseAdminClient();
+  if (!supabase) return;
+
+  await supabase
+    .from("orders")
+    .update({ status: "pagada", approved_at: new Date().toISOString() })
+    .eq("id", orderId)
+    .eq("status", "pendiente"); // no reabre una orden ya resuelta por error de doble click
+
+  revalidatePath("/admin");
+}
+
+export async function rejectOrder(orderId: string): Promise<void> {
+  await requireAdmin();
+
+  const supabase = getSupabaseAdminClient();
+  if (!supabase) return;
+
+  await supabase
+    .from("orders")
+    .update({ status: "rechazada" })
+    .eq("id", orderId)
+    .eq("status", "pendiente");
+
+  revalidatePath("/admin");
+}
