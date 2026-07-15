@@ -82,6 +82,33 @@ export interface Report {
   pdfUrl: string;
 }
 
+/** Estado de una orden de compra (pago por transferencia coordinado por WhatsApp). */
+export type OrderStatus = "pendiente" | "pagada" | "rechazada";
+
+/**
+ * Una orden = una conversación de WhatsApp = una transferencia = un número.
+ * Puede incluir más de un análisis (ver OrderItem). El status lo cambia
+ * únicamente /admin; el comprador solo puede crear y ver las suyas.
+ */
+export interface Order {
+  id: string;
+  userId: string;
+  orderNumber: string;
+  status: OrderStatus;
+  createdAt: string;
+  approvedAt: string | null;
+}
+
+/** Un análisis dentro de una orden, con el precio congelado al momento de la compra. */
+export interface OrderItem {
+  id: string;
+  orderId: string;
+  reportId: string;
+  price: number;
+  currency: Currency;
+  createdAt: string;
+}
+
 /** Término del glosario financiero. */
 export interface GlossaryTerm {
   term: string;

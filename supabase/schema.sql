@@ -83,3 +83,153 @@ on conflict (id) do nothing;
 insert into storage.buckets (id, name, public)
 values ('reports-paid', 'reports-paid', false)
 on conflict (id) do nothing;
+
+-- ── Órdenes de compra (pago por transferencia, coordinado por WhatsApp) ──
+-- Una orden = una conversación de WhatsApp = una transferencia = un número.
+-- Puede incluir más de un análisis a la vez (carrito con varios ítems), por
+-- eso el detalle de qué se compró vive aparte en order_items. El status lo
+-- cambia únicamente el servidor con la service role key desde /admin —
+-- ningún comprador puede marcarse su propia orden como pagada.
+create table if not exists public.orders (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  -- Código corto para el mensaje de WhatsApp y para que vos lo busques en
+  -- /admin. No es secuencial a propósito (evita que se pueda adivinar/
+  -- enumerar el número de otra orden).
+  order_number text not null unique
+    default ('ORD-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8))),
+  status text not null default 'pendiente',
+  created_at timestamptz not null default now(),
+  approved_at timestamptz
+);
+
+-- Foto del email del comprador al momento de comprar (no un JOIN contra
+-- auth.users): así /admin puede listar órdenes sin necesitar la API de
+-- administración de Auth para resolver cada email. Es solo para mostrar en
+-- pantalla, no reemplaza a user_id como la referencia real de a quién
+-- pertenece la orden.
+alter table public.orders add column if not exists buyer_email text;
+update public.orders o
+  set buyer_email = u.email
+  from auth.users u
+  where o.user_id = u.id and o.buyer_email is null;
+alter table public.orders alter column buyer_email set not null;
+
+alter table public.orders drop constraint if exists orders_status_check;
+alter table public.orders add constraint orders_status_check
+  check (status in ('pendiente', 'pagada', 'rechazada'));
+
+create index if not exists orders_user_id_idx on public.orders (user_id);
+create index if not exists orders_status_idx on public.orders (status);
+
+alter table public.orders enable row level security;
+
+-- El comprador ve y crea sus propias órdenes (necesario para que el
+-- checkout funcione con el cliente autenticado normal, sin service role).
+-- No hay policy de update ni delete para el rol autenticado: el cambio de
+-- status a "pagada"/"rechazada" solo lo puede hacer /admin, que usa la
+-- service role key y por lo tanto bypassa RLS por completo.
+drop policy if exists "Users can view their own orders" on public.orders;
+create policy "Users can view their own orders"
+  on public.orders
+  for select
+  using (auth.uid() = user_id);
+
+drop policy if exists "Users can create their own orders" on public.orders;
+create policy "Users can create their own orders"
+  on public.orders
+  for insert
+  with check (auth.uid() = user_id);
+
+-- ── Detalle de cada orden: qué análisis incluye y a qué precio ───────────
+-- price/currency son una foto del precio al momento de la compra: si
+-- después cambiás el precio del reporte en /admin, las órdenes viejas no
+-- se alteran.
+create table if not exists public.order_items (
+  id uuid primary key default gen_random_uuid(),
+  order_id uuid not null references public.orders (id) on delete cascade,
+  report_id uuid not null references public.reports (id),
+  price numeric(10, 2) not null,
+  currency text not null,
+  created_at timestamptz not null default now()
+);
+
+alter table public.order_items drop constraint if exists order_items_currency_check;
+alter table public.order_items add constraint order_items_currency_check
+  check (currency in ('ARS', 'USD'));
+
+create index if not exists order_items_order_id_idx on public.order_items (order_id);
+create index if not exists order_items_report_id_idx on public.order_items (report_id);
+
+alter table public.order_items enable row level security;
+
+-- Mismo criterio que orders: un usuario ve/crea ítems solo de sus propias
+-- órdenes (verificado vía join contra orders.user_id), y no puede editarlos
+-- ni borrarlos una vez creados.
+drop policy if exists "Users can view items of their own orders" on public.order_items;
+create policy "Users can view items of their own orders"
+  on public.order_items
+  for select
+  using (
+    exists (
+      select 1 from public.orders o
+      where o.id = order_items.order_id and o.user_id = auth.uid()
+    )
+  );
+
+drop policy if exists "Users can create items on their own orders" on public.order_items;
+create policy "Users can create items on their own orders"
+  on public.order_items
+  for insert
+  with check (
+    exists (
+      select 1 from public.orders o
+      where o.id = order_items.order_id and o.user_id = auth.uid()
+    )
+  );
+
+-- La policy de arriba solo verifica que la orden sea tuya, no que el precio
+-- que mandaste sea el real: nuestro checkout (src/app/carrito/actions.ts)
+-- siempre vuelve a leer el precio desde reports antes de insertar, pero eso
+-- es una garantía de la aplicación, no de la base. Alguien que le pegue
+-- directo a la API de Supabase con su propia sesión podría, sin este
+-- trigger, insertar un order_item con un precio inventado más bajo. Este
+-- trigger hace la validación también a nivel de base de datos: si el precio
+-- o la moneda no coinciden con el reporte real, el insert falla.
+create or replace function public.order_items_validate_price()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  real_price numeric(10, 2);
+  real_currency text;
+begin
+  select price, currency into real_price, real_currency
+  from public.reports
+  where id = new.report_id and is_free = false;
+
+  if real_price is null then
+    raise exception 'El reporte % no existe o no es un análisis pago', new.report_id;
+  end if;
+
+  if new.price <> real_price or new.currency <> real_currency then
+    raise exception 'El precio/moneda del ítem no coincide con el del reporte actual';
+  end if;
+
+  return new;
+end;
+$$;
+
+drop trigger if exists order_items_validate_price_trigger on public.order_items;
+create trigger order_items_validate_price_trigger
+  before insert on public.order_items
+  for each row execute function public.order_items_validate_price();
+
+-- Por default, cualquier función en el schema "public" queda expuesta como
+-- endpoint RPC de PostgREST (/rest/v1/rpc/...). Esta función solo tiene
+-- sentido disparada por el trigger de arriba, no llamada directo — se lo
+-- sacamos a anon/authenticated (no afecta al trigger: el disparo por INSERT
+-- no depende de este permiso).
+revoke execute on function public.order_items_validate_price() from public, anon, authenticated;
