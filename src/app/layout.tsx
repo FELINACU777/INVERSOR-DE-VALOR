@@ -5,6 +5,8 @@ import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { getMarketSnapshot } from "@/lib/api";
 import { CartProvider } from "@/lib/cart-context";
+import { CartDrawer } from "@/components/cart/cart-drawer";
+import { Analytics } from "@vercel/analytics/next";
 
 /*
  * Tipografía (rediseño editorial estilo Financial Times):
@@ -70,7 +72,12 @@ export default async function RootLayout({
             <main className="flex-1">{children}</main>
             <Footer />
           </div>
+          <CartDrawer />
         </CartProvider>
+        {/* Recolecta page views para /admin/metricas. Solo cuenta tráfico
+            real en el sitio desplegado (producción/preview) — en
+            localhost no genera datos, es esperado. */}
+        <Analytics />
       </body>
     </html>
   );

@@ -34,6 +34,13 @@ interface CartContextValue {
   removeItem: (id: string) => void;
   isInCart: (id: string) => boolean;
   clear: () => void;
+  /** Panel lateral del carrito (ver CartDrawer): se abre solo al agregar un
+   * ítem o al tocar el ícono del navbar, para que comprar no requiera salir
+   * de la pantalla en la que está el usuario. /carrito sigue existiendo
+   * como vista completa, para revisar o modificar con más calma. */
+  isOpen: boolean;
+  openCart: () => void;
+  closeCart: () => void;
 }
 
 const CartContext = createContext<CartContextValue | null>(null);
@@ -42,6 +49,7 @@ const STORAGE_KEY = "idv_cart";
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [hydrated, setHydrated] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
 
   // Se lee localStorage solo en el cliente, después del primer render, para
   // evitar el clásico mismatch de hidratación entre servidor y navegador.
@@ -74,8 +82,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
       removeItem: (id) => setItems((prev) => prev.filter((i) => i.id !== id)),
       isInCart: (id) => items.some((i) => i.id === id),
       clear: () => setItems([]),
+      isOpen,
+      openCart: () => setIsOpen(true),
+      closeCart: () => setIsOpen(false),
     };
-  }, [items]);
+  }, [items, isOpen]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

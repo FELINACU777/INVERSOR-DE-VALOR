@@ -28,6 +28,10 @@ export function Navbar({ indicators }: { indicators: MarketIndicator[] }) {
   const [open, setOpen] = useState(false);
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const simple = SIMPLE_HEADER_PREFIXES.some((p) => pathname.startsWith(p));
+  // El ticker tape solo tiene sentido en /radar (es la sección que ya
+  // muestra estos mismos indicadores en detalle): en el resto del sitio
+  // era ruido, no navegación ni contexto útil.
+  const showTicker = pathname === "/radar" || pathname.startsWith("/radar/");
 
   // La sesión se resuelve acá, del lado del cliente, y no en el layout del
   // servidor: así el resto del sitio (/, /analisis, /radar…) puede seguir
@@ -171,7 +175,7 @@ export function Navbar({ indicators }: { indicators: MarketIndicator[] }) {
         </nav>
       )}
 
-      {!simple && <TickerTape indicators={indicators} />}
+      {showTicker && <TickerTape indicators={indicators} />}
     </header>
   );
 }

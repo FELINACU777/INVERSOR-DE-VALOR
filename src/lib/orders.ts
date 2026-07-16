@@ -15,6 +15,12 @@ export interface AdminOrder {
   orderNumber: string;
   status: OrderStatus;
   buyerEmail: string;
+  /** Nombre completo del comprador. "" si por algún motivo no tiene perfil
+   * (ej. se registró antes de que existiera esta tabla — ver nota en
+   * supabase/schema.sql). */
+  buyerName: string;
+  /** Teléfono cargado en el registro, tal cual lo escribió el comprador. */
+  buyerPhone: string;
   createdAt: string;
   approvedAt: string | null;
   items: AdminOrderItem[];
@@ -25,6 +31,7 @@ interface OrderRow {
   order_number: string;
   status: OrderStatus;
   buyer_email: string;
+  user_id: string;
   created_at: string;
   approved_at: string | null;
   order_items: {
@@ -33,6 +40,13 @@ interface OrderRow {
     currency: Currency;
     reports: { title: string } | null;
   }[];
+}
+
+interface ProfileRow {
+  id: string;
+  first_name: string;
+  last_name: string;
+  phone: string;
 }
 
 /**
@@ -48,27 +62,48 @@ export async function getOrders(): Promise<AdminOrder[]> {
   const { data, error } = await supabase
     .from("orders")
     .select(
-      "id, order_number, status, buyer_email, created_at, approved_at, order_items(report_id, price, currency, reports(title))"
+      "id, order_number, status, buyer_email, user_id, created_at, approved_at, order_items(report_id, price, currency, reports(title))"
     )
     .order("created_at", { ascending: false })
     .returns<OrderRow[]>();
 
   if (error || !data) return [];
 
-  return data.map((row) => ({
-    id: row.id,
-    orderNumber: row.order_number,
-    status: row.status,
-    buyerEmail: row.buyer_email,
-    createdAt: row.created_at,
-    approvedAt: row.approved_at,
-    items: (row.order_items ?? []).map((item) => ({
-      reportId: item.report_id,
-      reportTitle: item.reports?.title ?? "(análisis eliminado)",
-      price: item.price,
-      currency: item.currency,
-    })),
-  }));
+  // Segunda consulta en vez de "embedear" profiles en el select de arriba:
+  // orders.user_id apunta a auth.users, no a public.profiles, así que
+  // PostgREST no puede resolver el join automático entre ambas. Es una
+  // query más, pero simple y explícita — evita forzar una segunda foreign
+  // key artificial solo para habilitar el embed.
+  const userIds = Array.from(new Set(data.map((row) => row.user_id)));
+  const profileById = new Map<string, ProfileRow>();
+  if (userIds.length > 0) {
+    const { data: profiles } = await supabase
+      .from("profiles")
+      .select("id, first_name, last_name, phone")
+      .in("id", userIds)
+      .returns<ProfileRow[]>();
+    for (const p of profiles ?? []) profileById.set(p.id, p);
+  }
+
+  return data.map((row) => {
+    const profile = profileById.get(row.user_id);
+    return {
+      id: row.id,
+      orderNumber: row.order_number,
+      status: row.status,
+      buyerEmail: row.buyer_email,
+      buyerName: profile ? `${profile.first_name} ${profile.last_name}`.trim() : "",
+      buyerPhone: profile?.phone ?? "",
+      createdAt: row.created_at,
+      approvedAt: row.approved_at,
+      items: (row.order_items ?? []).map((item) => ({
+        reportId: item.report_id,
+        reportTitle: item.reports?.title ?? "(análisis eliminado)",
+        price: item.price,
+        currency: item.currency,
+      })),
+    };
+  });
 }
 
 /**

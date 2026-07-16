@@ -109,6 +109,18 @@ body {
   0%, 100% { opacity: .55; }
   50% { opacity: 1; }
 }
+@keyframes spinBorder {
+  to { --border-angle: 360deg; }
+}
+
+/* Permite animar el ángulo del conic-gradient de abajo (sin esto, el
+   navegador no puede interpolar un custom property como si fuera un
+   <angle> y el "giro" saltaría en vez de rotar suave). */
+@property --border-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
 
 .fade-up {
   opacity: 0;
@@ -133,8 +145,13 @@ body {
   transform: translateY(0);
 }
 
+/* La duración tiene que escalar con REPEAT (ver ticker-tape.tsx): a más
+   contenido repetido en la misma cantidad de segundos, más rápido se ve
+   viajar el texto. 120s da una velocidad de lectura cómoda para el REPEAT
+   actual (4x) — si en el futuro cambia REPEAT, reajustar este número en la
+   misma proporción para no volver a acelerarla sin querer. */
 .ticker-track {
-  animation: ticker 26s linear infinite;
+  animation: ticker 120s linear infinite;
 }
 
 .draw-in {
@@ -152,12 +169,35 @@ body {
   box-shadow: 0 6px 16px rgba(24, 28, 31, .07);
 }
 
+/* Borde animado (conic-gradient girando) para la tarjeta de análisis
+   destacado en la home: --border-angle lo anima @keyframes spinBorder,
+   registrado arriba con @property para que la rotación sea fluida. El
+   propio elemento con esta clase actúa de "marco": tiene el padding
+   (p-[2.5px] en el componente) y el contenido blanco va adentro, encima. */
+.spin-border {
+  --border-angle: 0deg;
+  /* Marrón de marca (--brand-dim / --brand-hover) alternado con el verde
+     institucional (--positive, el mismo semántico que usan los badges
+     "Constructivo"/"Gratis"). Primer y último stop iguales para que la
+     vuelta completa no deje una costura visible. */
+  background: conic-gradient(
+    from var(--border-angle),
+    var(--brand-dim),
+    var(--positive),
+    var(--brand-hover),
+    var(--positive),
+    var(--brand-dim)
+  );
+  animation: spinBorder 3s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .fade-up,
   .fade-up-1, .fade-up-2, .fade-up-3, .fade-up-4, .fade-up-5, .fade-up-6,
   .reveal,
   .ticker-track,
-  .draw-in {
+  .draw-in,
+  .spin-border {
     animation: none !important;
     transition: none !important;
     opacity: 1 !important;

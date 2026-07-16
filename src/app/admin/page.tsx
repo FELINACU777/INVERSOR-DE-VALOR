@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { BarChart3 } from "lucide-react";
 import { requireAdmin } from "@/lib/admin-auth";
 import { logout } from "@/app/admin/actions";
 import { getReports } from "@/lib/reports";
@@ -6,6 +8,7 @@ import { getOrders } from "@/lib/orders";
 import { UploadForm } from "@/components/admin/upload-form";
 import { ReportRow } from "@/components/admin/report-row";
 import { OrderRow } from "@/components/admin/order-row";
+import { AdminNav } from "@/components/admin/admin-nav";
 
 export const metadata: Metadata = {
   title: "Panel de administración",
@@ -32,15 +35,25 @@ export default async function AdminPage() {
               Subir análisis
             </h1>
           </div>
-          <form action={logout}>
-            <button
-              type="submit"
-              className="shrink-0 rounded-[3px] border border-white/20 px-3 py-1.5 text-sm text-background transition-colors hover:bg-white/10"
+          <div className="flex shrink-0 items-center gap-2">
+            <Link
+              href="/admin/metricas"
+              className="flex items-center gap-1.5 rounded-[3px] border border-white/20 px-3 py-1.5 text-sm text-background transition-colors hover:bg-white/10"
             >
-              Cerrar sesión
-            </button>
-          </form>
+              <BarChart3 className="h-3.5 w-3.5" aria-hidden />
+              Ver métricas
+            </Link>
+            <form action={logout}>
+              <button
+                type="submit"
+                className="rounded-[3px] border border-white/20 px-3 py-1.5 text-sm text-background transition-colors hover:bg-white/10"
+              >
+                Cerrar sesión
+              </button>
+            </form>
+          </div>
         </div>
+        <AdminNav />
       </div>
 
       <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">

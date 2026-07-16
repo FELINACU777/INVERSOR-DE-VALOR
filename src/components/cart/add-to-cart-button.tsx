@@ -13,7 +13,7 @@ export function AddToCartButton({
   report: Report;
   className?: string;
 }) {
-  const { addItem, isInCart } = useCart();
+  const { addItem, isInCart, openCart } = useCart();
   const inCart = isInCart(report.id);
 
   function handleClick() {
@@ -25,6 +25,9 @@ export function AddToCartButton({
       price: report.price,
       currency: report.currency,
     });
+    // Abre el panel lateral con el carrito ya actualizado: el usuario puede
+    // finalizar la compra ahí mismo, sin navegar a /carrito.
+    openCart();
   }
 
   return (

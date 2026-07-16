@@ -1,9 +1,13 @@
 /*
  * Integrador de noticias financieras vía RSS (solo servidor).
  *
- * Consume en paralelo los feeds de las principales fuentes financieras del
- * mundo (y dos locales para el mercado argentino), tolera caídas individuales
- * (Promise.allSettled) y devuelve una lista unificada ordenada por fecha.
+ * Consume en paralelo feeds de medios argentinos, todos en español y de
+ * acceso gratuito (sin paywall) — se sacaron a propósito las fuentes en
+ * inglés (Financial Times, CNBC, MarketWatch, Yahoo Finance) y las que
+ * mezclan contenido para suscriptores (ej. El Economista de España, que
+ * marca notas como "Exclusivo suscriptores" dentro del mismo feed general).
+ * Tolera caídas individuales (Promise.allSettled) y devuelve una lista
+ * unificada ordenada por fecha.
  */
 
 import Parser from "rss-parser";
@@ -15,12 +19,13 @@ interface FeedSource {
 }
 
 const FEEDS: FeedSource[] = [
-  { name: "Financial Times", url: "https://www.ft.com/rss/home" },
-  { name: "CNBC Markets", url: "https://www.cnbc.com/id/100003114/device/rss/rss.html" },
-  { name: "MarketWatch", url: "https://feeds.content.dowjones.io/public/rss/mw_topstories" },
-  { name: "Yahoo Finance", url: "https://finance.yahoo.com/news/rssindex" },
   { name: "Ámbito Financiero", url: "https://www.ambito.com/rss/pages/economia.xml" },
-  { name: "El Economista (ES)", url: "https://www.eleconomista.es/rss/rss-mercados.php" },
+  {
+    name: "Infobae Economía",
+    url: "https://www.infobae.com/arc/outboundfeeds/rss/category/economia?outputType=xml",
+  },
+  { name: "iProfesional", url: "https://www.iprofesional.com/rss/economia" },
+  { name: "Perfil", url: "https://www.perfil.com/feed/economia" },
 ];
 
 /** Máximo de ítems por fuente y del feed combinado. */

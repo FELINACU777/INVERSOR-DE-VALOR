@@ -1,16 +1,20 @@
 "use client";
 
-import Link from "next/link";
 import { ShoppingCart } from "lucide-react";
 import { useCart } from "@/lib/cart-context";
 
-/** Ícono de carrito con contador, para el navbar. */
+/**
+ * Ícono de carrito con contador, para el navbar. Abre el panel lateral (ver
+ * CartDrawer) en vez de navegar a /carrito — esa página sigue existiendo
+ * como vista completa, alcanzable desde el propio panel.
+ */
 export function CartButton() {
-  const { count } = useCart();
+  const { count, openCart } = useCart();
 
   return (
-    <Link
-      href="/carrito"
+    <button
+      type="button"
+      onClick={openCart}
       className="relative flex h-9 w-9 items-center justify-center rounded-md text-muted transition-colors hover:text-foreground"
       aria-label={count > 0 ? `Carrito, ${count} análisis` : "Carrito"}
     >
@@ -20,6 +24,6 @@ export function CartButton() {
           {count}
         </span>
       )}
-    </Link>
+    </button>
   );
 }

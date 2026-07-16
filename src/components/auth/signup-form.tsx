@@ -6,8 +6,30 @@ import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 type Status = "idle" | "loading" | "success" | "error";
 
+const INVESTOR_LEVELS = [
+  { value: "novato", label: "Novato — recién empiezo" },
+  { value: "intermedio", label: "Intermedio — ya invierto hace tiempo" },
+  { value: "avanzado", label: "Avanzado — sigo el mercado de cerca" },
+];
+
+const REFERRAL_SOURCES = [
+  { value: "redes", label: "Redes sociales" },
+  { value: "recomendacion", label: "Recomendación de alguien" },
+  { value: "busqueda", label: "Buscando en Google" },
+  { value: "otro", label: "Otro" },
+];
+
+const inputClass =
+  "w-full rounded border border-border bg-surface px-3 py-2 text-sm placeholder:text-faint focus:border-brand focus:outline-none";
+
 /** Formulario de registro contra Supabase Auth (Client Component). */
 export function SignupForm() {
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [investorLevel, setInvestorLevel] = useState("");
+  const [referralSource, setReferralSource] = useState("");
+  const [marketingConsent, setMarketingConsent] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [status, setStatus] = useState<Status>("idle");
@@ -25,7 +47,24 @@ export function SignupForm() {
     }
 
     setStatus("loading");
-    const { error } = await supabase.auth.signUp({ email, password });
+    // Nombre/apellido/teléfono/nivel/referido viajan como metadata del
+    // signup (options.data): Supabase los guarda en auth.users y un trigger
+    // en la base los copia a public.profiles apenas se crea el usuario (ver
+    // supabase/schema.sql). El formulario nunca escribe directo en la tabla.
+    const { error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          first_name: firstName.trim(),
+          last_name: lastName.trim(),
+          phone: phone.trim(),
+          investor_level: investorLevel || null,
+          referral_source: referralSource || null,
+          marketing_consent: marketingConsent,
+        },
+      },
+    });
     if (error) {
       setStatus("error");
       setMessage(error.message);
@@ -48,6 +87,57 @@ export function SignupForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label htmlFor="firstName" className="mb-1.5 block text-sm font-medium">
+            Nombre
+          </label>
+          <input
+            id="firstName"
+            type="text"
+            required
+            autoComplete="given-name"
+            value={firstName}
+            onChange={(e) => setFirstName(e.target.value)}
+            className={inputClass}
+          />
+        </div>
+        <div>
+          <label htmlFor="lastName" className="mb-1.5 block text-sm font-medium">
+            Apellido
+          </label>
+          <input
+            id="lastName"
+            type="text"
+            required
+            autoComplete="family-name"
+            value={lastName}
+            onChange={(e) => setLastName(e.target.value)}
+            className={inputClass}
+          />
+        </div>
+      </div>
+
+      <div>
+        <label htmlFor="phone" className="mb-1.5 block text-sm font-medium">
+          Teléfono / WhatsApp
+        </label>
+        <input
+          id="phone"
+          type="tel"
+          required
+          autoComplete="tel"
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+          placeholder="11 2345-6789"
+          className={inputClass}
+        />
+        <p className="mt-1 text-xs text-faint">
+          Poné característica + número (ej: 11 2345-6789). Lo usamos para coordinar
+          tu compra por WhatsApp si hace falta.
+        </p>
+      </div>
+
       <div>
         <label htmlFor="email" className="mb-1.5 block text-sm font-medium">
           Correo electrónico
@@ -60,7 +150,7 @@ export function SignupForm() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="tu@correo.com"
-          className="w-full rounded border border-border bg-surface px-3 py-2 text-sm placeholder:text-faint focus:border-brand focus:outline-none"
+          className={inputClass}
         />
       </div>
       <div>
@@ -76,9 +166,60 @@ export function SignupForm() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="Mínimo 8 caracteres"
-          className="w-full rounded border border-border bg-surface px-3 py-2 text-sm placeholder:text-faint focus:border-brand focus:outline-none"
+          className={inputClass}
         />
       </div>
+
+      <div>
+        <label htmlFor="investorLevel" className="mb-1.5 block text-sm font-medium">
+          Nivel como inversor <span className="font-normal text-faint">(opcional)</span>
+        </label>
+        <select
+          id="investorLevel"
+          value={investorLevel}
+          onChange={(e) => setInvestorLevel(e.target.value)}
+          className={inputClass}
+        >
+          <option value="">Seleccioná una opción</option>
+          {INVESTOR_LEVELS.map((opt) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div>
+        <label htmlFor="referralSource" className="mb-1.5 block text-sm font-medium">
+          ¿Cómo nos conociste? <span className="font-normal text-faint">(opcional)</span>
+        </label>
+        <select
+          id="referralSource"
+          value={referralSource}
+          onChange={(e) => setReferralSource(e.target.value)}
+          className={inputClass}
+        >
+          <option value="">Seleccioná una opción</option>
+          {REFERRAL_SOURCES.map((opt) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <label htmlFor="marketingConsent" className="flex cursor-pointer items-start gap-2.5">
+        <input
+          id="marketingConsent"
+          type="checkbox"
+          checked={marketingConsent}
+          onChange={(e) => setMarketingConsent(e.target.checked)}
+          className="mt-0.5 h-4 w-4 shrink-0 rounded border-border-strong text-brand focus:ring-brand"
+        />
+        <span className="text-sm leading-relaxed text-muted">
+          Quiero recibir reportes semanales y noticias sobre análisis de mercados.
+        </span>
+      </label>
 
       {status === "error" && (
         <p className="rounded border border-negative/40 bg-negative-dim/60 px-4 py-3 text-sm leading-relaxed text-foreground/90">

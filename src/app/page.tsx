@@ -10,7 +10,9 @@ import {
 import { Disclaimer } from "@/components/ui/disclaimer";
 import { Sparkline } from "@/components/ui/sparkline";
 import { Reveal } from "@/components/ui/reveal";
+import { FeaturedReportCard } from "@/components/analisis/featured-report-card";
 import { getMarketSnapshot, fetchSpxSparkline } from "@/lib/api";
+import { getReports } from "@/lib/reports";
 import { fmt, fmtPct } from "@/lib/utils";
 
 const SECTIONS = [
@@ -54,15 +56,21 @@ const SECTIONS = [
 export default async function HomePage() {
   // Mismos datos que consume /radar (caché ISR de 5 min, Next dedupea el
   // fetch): se reutilizan acá para la tarjeta oscura del hero.
-  const [snapshot, sparkline] = await Promise.all([
+  const [snapshot, sparkline, reports] = await Promise.all([
     getMarketSnapshot(),
     fetchSpxSparkline(),
+    getReports(),
   ]);
   const byId = (id: string) => snapshot.indicators.find((i) => i.id === id);
   const spx = byId("spx");
   const mep = byId("mep");
   const riesgoPais = byId("riesgo-pais");
   const btc = byId("btc");
+  // getReports() ya viene ordenado por published_at desc: los primeros 2 son
+  // los últimos publicados. Si Supabase no está configurado o no hay
+  // reportes todavía, reports viene vacío y la sección de abajo no se
+  // renderiza (misma degradación graceful que el resto de la home).
+  const featuredReports = reports.slice(0, 2);
 
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6">
@@ -161,6 +169,37 @@ export default async function HomePage() {
       <section className="py-6">
         <Disclaimer className="fade-up fade-up-1" />
       </section>
+
+      {/* ── Análisis destacados: promociona los 2 últimos reportes ──────
+          cargados en /analisis (gratis o pagos). Tarjetas más grandes y
+          llamativas que ReportCard a propósito: acá el objetivo es que se
+          note que hay contenido nuevo, no solo listarlo. */}
+      {featuredReports.length > 0 && (
+        <Reveal as="section" className="pb-4 pt-2">
+          <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-brand">
+                Análisis fundamentales
+              </p>
+              <h2 className="mt-1.5 font-serif text-[26px] font-medium tracking-tight">
+                Recién publicado
+              </h2>
+            </div>
+            <Link
+              href="/analisis"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand transition-colors hover:text-brand-hover"
+            >
+              Ver todos los análisis
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+            </Link>
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2">
+            {featuredReports.map((report) => (
+              <FeaturedReportCard key={report.id} report={report} />
+            ))}
+          </div>
+        </Reveal>
+      )}
 
       {/* ── Tarjetas de navegación ─────────────────────────────────────── */}
       <Reveal as="section" className="pb-16 pt-6">

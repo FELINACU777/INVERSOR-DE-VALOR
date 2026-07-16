@@ -1,4 +1,4 @@
-import { Check, X } from "lucide-react";
+import { Check, Phone, X } from "lucide-react";
 import { approveOrder, rejectOrder } from "@/app/admin/actions";
 import { fmtPrice, timeAgo } from "@/lib/utils";
 import { cn } from "@/lib/utils";
@@ -41,7 +41,21 @@ export function OrderRow({ order }: { order: AdminOrder }) {
               {STATUS_LABEL[order.status]}
             </span>
           </div>
-          <p className="mt-1 truncate text-sm text-muted">{order.buyerEmail}</p>
+          {order.buyerName && (
+            <p className="mt-1 truncate text-sm font-medium text-foreground">
+              {order.buyerName}
+            </p>
+          )}
+          <p className="mt-0.5 truncate text-sm text-muted">{order.buyerEmail}</p>
+          {order.buyerPhone && (
+            <a
+              href={`tel:${order.buyerPhone}`}
+              className="mt-0.5 inline-flex items-center gap-1 text-sm text-muted transition-colors hover:text-brand"
+            >
+              <Phone className="h-3.5 w-3.5 shrink-0" aria-hidden />
+              {order.buyerPhone}
+            </a>
+          )}
           <p className="mt-0.5 font-mono text-xs text-faint">
             {timeAgo(order.createdAt)}
             {order.approvedAt && ` · resuelta ${timeAgo(order.approvedAt)}`}

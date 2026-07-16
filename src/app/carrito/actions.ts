@@ -90,9 +90,8 @@ export async function checkout(reportIds: string[]): Promise<CheckoutState> {
 
   const itemsText = paidReports.map((r) => `• ${r.title}`).join("\n");
   const message = [
-    "Hola, quiero comprar:",
+    "Hola, quiero mi análisis fundamental, espero datos para hacer transferencia.",
     itemsText,
-    "",
     `Orden: ${order.order_number}`,
     `Total: ${totalsText}`,
   ].join("\n");

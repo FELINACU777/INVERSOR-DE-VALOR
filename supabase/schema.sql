@@ -233,3 +233,108 @@ create trigger order_items_validate_price_trigger
 -- sacamos a anon/authenticated (no afecta al trigger: el disparo por INSERT
 -- no depende de este permiso).
 revoke execute on function public.order_items_validate_price() from public, anon, authenticated;
+
+-- ── Perfil del comprador (nombre, teléfono, señales de producto) ─────────
+-- El formulario de /registro (SignupForm) manda estos datos como metadata
+-- de supabase.auth.signUp({ options: { data: {...} } }): first_name,
+-- last_name y phone son obligatorios en el formulario; investor_level y
+-- referral_source son opcionales. El trigger de más abajo copia ese
+-- metadata acá apenas Supabase crea la fila en auth.users — el formulario
+-- nunca escribe directo en profiles.
+--
+-- Nota: si ya tenías usuarios registrados ANTES de correr este bloque, esta
+-- tabla no los completa retroactivamente (el trigger solo dispara con
+-- usuarios nuevos). No pasa nada roto, esos usuarios simplemente no van a
+-- tener fila en profiles hasta que se les migre a mano si hiciera falta.
+create table if not exists public.profiles (
+  id uuid primary key references auth.users (id) on delete cascade,
+  first_name text not null,
+  last_name text not null,
+  phone text not null,
+  investor_level text,
+  referral_source text,
+  created_at timestamptz not null default now()
+);
+
+-- Opt-in de marketing ("quiero recibir reportes semanales y noticias"),
+-- separado a propósito de cualquier email transaccional (confirmación de
+-- cuenta, aviso de compra aprobada, etc.): esos no necesitan consentimiento
+-- extra, pero mandar newsletters/promos sin este check violaría la Ley
+-- 25.326 de protección de datos. marketing_consent_at queda como prueba de
+-- CUÁNDO se dio ese consentimiento, no solo si — útil si algún día hay que
+-- justificarlo.
+alter table public.profiles add column if not exists marketing_consent boolean not null default false;
+alter table public.profiles add column if not exists marketing_consent_at timestamptz;
+
+alter table public.profiles drop constraint if exists profiles_investor_level_check;
+alter table public.profiles add constraint profiles_investor_level_check
+  check (investor_level in ('novato', 'intermedio', 'avanzado') or investor_level is null);
+
+alter table public.profiles drop constraint if exists profiles_referral_source_check;
+alter table public.profiles add constraint profiles_referral_source_check
+  check (
+    referral_source in ('redes', 'recomendacion', 'busqueda', 'otro')
+    or referral_source is null
+  );
+
+alter table public.profiles enable row level security;
+
+-- Cada usuario ve y puede editar (a futuro, desde algún "mi perfil") solo
+-- su propia fila. No hay policy de insert para authenticated/anon a
+-- propósito: la única forma de crear una fila es el trigger de abajo
+-- (SECURITY DEFINER, corre con los permisos de quien definió la función,
+-- no con los del usuario) — así nadie puede fabricar un perfil ajeno ni
+-- saltarse first_name/last_name/phone pegándole directo a la API.
+drop policy if exists "Users can view their own profile" on public.profiles;
+create policy "Users can view their own profile"
+  on public.profiles
+  for select
+  using (auth.uid() = id);
+
+drop policy if exists "Users can update their own profile" on public.profiles;
+create policy "Users can update their own profile"
+  on public.profiles
+  for update
+  using (auth.uid() = id)
+  with check (auth.uid() = id);
+
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  -- coalesce a '' en vez de dejar pasar NULL: si algún día alguien se
+  -- registra por una vía que no manda este metadata (ej. login social que
+  -- se sume más adelante), preferimos una fila con campos vacíos a que el
+  -- trigger reviente por violar el "not null" y tumbe el signup entero.
+  insert into public.profiles (
+    id, first_name, last_name, phone, investor_level, referral_source,
+    marketing_consent, marketing_consent_at
+  )
+  values (
+    new.id,
+    coalesce(new.raw_user_meta_data ->> 'first_name', ''),
+    coalesce(new.raw_user_meta_data ->> 'last_name', ''),
+    coalesce(new.raw_user_meta_data ->> 'phone', ''),
+    nullif(new.raw_user_meta_data ->> 'investor_level', ''),
+    nullif(new.raw_user_meta_data ->> 'referral_source', ''),
+    coalesce((new.raw_user_meta_data ->> 'marketing_consent')::boolean, false),
+    case
+      when coalesce((new.raw_user_meta_data ->> 'marketing_consent')::boolean, false)
+        then now()
+      else null
+    end
+  )
+  on conflict (id) do nothing;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
