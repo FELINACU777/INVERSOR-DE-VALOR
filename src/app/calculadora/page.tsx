@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { CompoundCalculator } from "@/components/calculadora/compound-calculator";
+import { CarryTradeCalculator } from "@/components/calculadora/carry-trade-calculator";
 import { SectionHeader } from "@/components/ui/section-header";
+import { Reveal } from "@/components/ui/reveal";
 
 export const metadata: Metadata = {
   title: "Calculadora de interés compuesto",
@@ -19,6 +21,18 @@ export default function CalculadoraPage() {
       <div className="mt-10">
         <CompoundCalculator />
       </div>
+
+      <Reveal as="section" className="mt-16 border-t border-border pt-12">
+        <h2 className="mb-1 font-serif text-[22px] font-medium tracking-tight">
+          Calculadora de carry trade
+        </h2>
+        <p className="mb-6 max-w-2xl text-sm text-muted">
+          Estimá el resultado en dólares de una bicicleta financiera en pesos:
+          tasa del instrumento contra la devaluación del dólar oficial dentro
+          de la banda cambiaria proyectada.
+        </p>
+        <CarryTradeCalculator />
+      </Reveal>
     </div>
   );
 }
