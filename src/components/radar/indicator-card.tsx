@@ -1,14 +1,46 @@
 import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
 import { cn, fmt, fmtPct } from "@/lib/utils";
-import type { MarketIndicator } from "@/lib/types";
+import { SentimentBadge } from "@/components/ui/badge";
+import type { MarketConclusion, MarketIndicator, Sentiment } from "@/lib/types";
 
-/** Tarjeta de un indicador del radar: valor en monospace + variación diaria. */
-export function IndicatorCard({ indicator }: { indicator: MarketIndicator }) {
+const SENTIMENT_LABEL: Record<Sentiment, string> = {
+  positive: "Positivo",
+  neutral: "Alerta",
+  negative: "Negativo",
+};
+
+const BORDER: Record<Sentiment, string> = {
+  positive: "border-l-positive",
+  neutral: "border-l-warning",
+  negative: "border-l-negative",
+};
+
+/**
+ * Tarjeta de un indicador del radar: valor + variación diaria y, si el
+ * motor de lógica generó una conclusión para este indicador, su lectura
+ * automática justo debajo (mismo lugar, en vez de una lista aparte).
+ */
+export function IndicatorCard({
+  indicator,
+  conclusion,
+  note,
+}: {
+  indicator: MarketIndicator;
+  conclusion?: MarketConclusion;
+  /** Aclaración opcional, colapsada detrás de un ícono (i) clickeable (sin JS: usa <details> nativo). */
+  note?: string;
+}) {
   const pct = indicator.changePct;
   const direction = pct === undefined ? "flat" : pct > 0.02 ? "up" : pct < -0.02 ? "down" : "flat";
 
   return (
-    <div className="card-hover rounded-lg border border-border bg-surface p-4">
+    <div
+      className={cn(
+        "card-hover rounded-lg border border-border bg-surface p-4",
+        conclusion && "border-l-4",
+        conclusion && BORDER[conclusion.sentiment]
+      )}
+    >
       <div className="flex items-start justify-between gap-2">
         <div>
           <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-muted">
@@ -59,6 +91,29 @@ export function IndicatorCard({ indicator }: { indicator: MarketIndicator }) {
         )}
         <span className="font-mono text-[10px] text-faint">{indicator.source}</span>
       </div>
+
+      {conclusion && (
+        <div className="mt-3 border-t border-border pt-3">
+          <SentimentBadge sentiment={conclusion.sentiment}>
+            {SENTIMENT_LABEL[conclusion.sentiment]}
+          </SentimentBadge>
+          <p className="mt-2 text-[13px] leading-relaxed text-foreground/90">
+            {conclusion.text}
+          </p>
+        </div>
+      )}
+
+      {note && (
+        <details className="group mt-2">
+          <summary className="flex cursor-pointer list-none items-center gap-1.5 text-[11px] font-medium text-faint transition-colors hover:text-brand [&::-webkit-details-marker]:hidden">
+            <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-border text-[9px] font-semibold group-open:border-brand group-open:text-brand">
+              i
+            </span>
+            Un matiz sobre esta lectura
+          </summary>
+          <p className="mt-2 text-[12px] leading-relaxed text-muted">{note}</p>
+        </details>
+      )}
     </div>
   );
 }

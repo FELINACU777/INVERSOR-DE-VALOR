@@ -31,11 +31,11 @@ const SECTIONS = [
       "VIX, S&P 500, tasas, BTC, riesgo país y brecha cambiaria — con conclusiones automáticas generadas por nuestro motor de lógica.",
   },
   {
-    href: "/calculadora",
+    href: "/calculadoras",
     icon: Calculator,
-    title: "Interés compuesto",
+    title: "Calculadoras financieras",
     description:
-      "Simulá la evolución de tu capital con aportes semanales y visualizá el poder del interés compuesto.",
+      "Simulá interés compuesto con aportes semanales o el resultado de un carry trade en pesos.",
   },
   {
     href: "/glosario",

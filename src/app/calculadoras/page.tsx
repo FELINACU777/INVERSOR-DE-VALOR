@@ -5,26 +5,35 @@ import { SectionHeader } from "@/components/ui/section-header";
 import { Reveal } from "@/components/ui/reveal";
 
 export const metadata: Metadata = {
-  title: "Calculadora de interés compuesto",
+  title: "Calculadoras financieras",
   description:
-    "Simulá la evolución de tu capital con aportes semanales y un rendimiento anual del 8 %.",
+    "Interés compuesto y carry trade: dos simuladores para proyectar tu capital.",
 };
 
-export default function CalculadoraPage() {
+export default function CalculadorasPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
       <SectionHeader
         kicker="Herramientas"
-        title="Calculadora de interés compuesto"
-        description="Ingresá tu inversión inicial y cuánto podés aportar por semana. La simulación asume un rendimiento anual fijo del 8 % — cercano al retorno histórico real de la renta variable global."
+        title="Calculadoras financieras"
+        description="Dos simuladores para proyectar tu capital: interés compuesto con aportes semanales, y carry trade en pesos contra la devaluación del dólar oficial."
       />
-      <div className="mt-10">
+
+      <section className="mt-10">
+        <h2 className="mb-1 font-serif text-[22px] font-medium tracking-tight">
+          Interés compuesto
+        </h2>
+        <p className="mb-6 max-w-2xl text-sm text-muted">
+          Ingresá tu inversión inicial y cuánto podés aportar por semana. La
+          simulación asume un rendimiento anual fijo del 8 % — cercano al
+          retorno histórico real de la renta variable global.
+        </p>
         <CompoundCalculator />
-      </div>
+      </section>
 
       <Reveal as="section" className="mt-16 border-t border-border pt-12">
         <h2 className="mb-1 font-serif text-[22px] font-medium tracking-tight">
-          Calculadora de carry trade
+          Carry trade
         </h2>
         <p className="mb-6 max-w-2xl text-sm text-muted">
           Estimá el resultado en dólares de una bicicleta financiera en pesos:

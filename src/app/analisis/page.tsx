@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { FileX } from "lucide-react";
+import Link from "next/link";
+import { BookOpen, FileX } from "lucide-react";
 import { getReports } from "@/lib/reports";
 import { SectionHeader } from "@/components/ui/section-header";
 import { ReportCard } from "@/components/analisis/report-card";
@@ -22,6 +23,17 @@ export default async function AnalisisPage() {
         title="Reportes de empresas, sin la jerga"
         description="Cada reporte resume la tesis, los múltiplos clave y los riesgos en un formato pensado para leerse en minutos."
       />
+
+      <Link
+        href="/analisis/metodologia"
+        className="mt-6 flex items-center gap-3 rounded-lg border border-border bg-surface px-4 py-3 text-sm transition-colors hover:border-brand/40 hover:bg-surface-raised"
+      >
+        <BookOpen className="h-4 w-4 shrink-0 text-brand" aria-hidden />
+        <span>
+          <span className="font-medium text-foreground">¿Primera vez viendo un análisis?</span>{" "}
+          <span className="text-muted">Guía de cómo leer e interpretar un informe →</span>
+        </span>
+      </Link>
 
       {reports.length === 0 ? (
         <div className="mt-10 flex flex-col items-center gap-3 rounded-lg border border-dashed border-border bg-surface px-6 py-16 text-center">

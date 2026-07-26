@@ -7,6 +7,8 @@
  *
  * Las reglas son deliberadamente explícitas y umbrales legibles: la idea es
  * que un inversor novato pueda entender POR QUÉ el sistema concluye algo.
+ * Por eso los textos no asumen que el lector sabe qué es cada indicador:
+ * cada conclusión se explica a sí misma, sin necesitar leer las otras.
  */
 
 import type {
@@ -36,24 +38,24 @@ const RULES: Record<string, Rule> = {
       return conclusion(
         ind,
         "positive",
-        `Con el VIX en ${fmt(ind.value)} el mercado opera en calma. Ojo: niveles muy bajos suelen reflejar complacencia; no es momento de relajar la gestión de riesgo.`
+        `El VIX está en ${fmt(ind.value)}, un nivel bajo: significa que los inversores están tranquilos y no esperan grandes sobresaltos. Cuidado igual: cuando todos están relajados es cuando suelen aparecer las sorpresas, así que no bajes la guardia con el riesgo que tomás.`
       );
     if (ind.value <= 25)
       return conclusion(
         ind,
         "neutral",
-        `VIX en ${fmt(ind.value)}: volatilidad dentro del rango histórico normal (15–25). Sin señales de pánico ni de euforia.`
+        `El VIX está en ${fmt(ind.value)}, dentro de lo normal (15 a 25). No hay señales de pánico ni de euforia: el mercado está en un nivel de nerviosismo habitual.`
       );
     if (ind.value <= 35)
       return conclusion(
         ind,
         "negative",
-        `VIX en ${fmt(ind.value)}: estrés elevado. Los mercados están cubriéndose; las caídas suelen ser más bruscas en este régimen.`
+        `El VIX está en ${fmt(ind.value)}, en zona de estrés. Los inversores se están cubriendo ante la incertidumbre, y en este contexto las caídas del mercado suelen ser más bruscas de lo normal.`
       );
     return conclusion(
       ind,
       "negative",
-      `VIX en ${fmt(ind.value)}: pánico de mercado. Históricamente estos extremos coinciden con capitulaciones; máxima cautela con el apalancamiento.`
+      `El VIX está en ${fmt(ind.value)}, en pánico. Estos niveles tan altos históricamente coinciden con los peores momentos de las crisis — es un contexto para extremar la cautela, sobre todo si estás usando apalancamiento (deuda para invertir).`
     );
   },
 
@@ -62,18 +64,18 @@ const RULES: Record<string, Rule> = {
       return conclusion(
         ind,
         "negative",
-        `Brent en US$ ${fmt(ind.value)}: presión inflacionaria vía energía. Complica a los bancos centrales y a los países importadores.`
+        `El petróleo (Brent) cotiza en US$ ${fmt(ind.value)}, un nivel alto. La energía cara empuja la inflación hacia arriba en todo el mundo, lo que complica a los bancos centrales y golpea más a los países que importan petróleo, como Argentina.`
       );
     if (ind.value >= 70)
       return conclusion(
         ind,
         "neutral",
-        `Brent en US$ ${fmt(ind.value)}: zona de equilibrio. Ni alivio inflacionario ni shock energético.`
+        `El petróleo (Brent) cotiza en US$ ${fmt(ind.value)}, en una zona intermedia: ni alivia ni presiona la inflación de forma relevante.`
       );
     return conclusion(
       ind,
       "positive",
-      `Brent en US$ ${fmt(ind.value)}: energía barata que descomprime la inflación global, aunque puede señalar demanda débil.`
+      `El petróleo (Brent) cotiza en US$ ${fmt(ind.value)}, un nivel bajo. La energía barata ayuda a bajar la inflación global, aunque a veces un precio tan bajo es señal de que la demanda mundial viene floja.`
     );
   },
 
@@ -83,18 +85,18 @@ const RULES: Record<string, Rule> = {
       return conclusion(
         ind,
         "positive",
-        `El S&P 500 sube ${fmt(pct)} % en la rueda: apetito por riesgo firme en renta variable estadounidense.`
+        `El S&P 500 (el índice con las 500 empresas más grandes de EE. UU.) sube ${fmt(pct)} % hoy: los inversores están comprando acciones con confianza.`
       );
     if (pct < -1)
       return conclusion(
         ind,
         "negative",
-        `El S&P 500 cae ${fmt(Math.abs(pct))} % en la rueda: toma de ganancias o aversión al riesgo. Revisar si el VIX acompaña el movimiento.`
+        `El S&P 500 cae ${fmt(Math.abs(pct))} % hoy: puede ser que estén tomando ganancias o que haya más miedo en el mercado. Conviene mirar también el VIX para saber si el nerviosismo acompaña esta caída.`
       );
     return conclusion(
       ind,
       "neutral",
-      `S&P 500 sin movimientos relevantes (${fmt(pct)} %). Mercado en pausa, atento a datos macro y resultados.`
+      `El S&P 500 se mueve poco hoy (${fmt(pct)} %): el mercado está tranquilo, a la espera de novedades económicas o de resultados de empresas.`
     );
   },
 
@@ -104,18 +106,18 @@ const RULES: Record<string, Rule> = {
       return conclusion(
         ind,
         "positive",
-        `NASDAQ +${fmt(pct)} %: el sector tecnológico lidera. Suele indicar apetito por duration y activos de crecimiento.`
+        `El NASDAQ (el índice de las empresas tecnológicas) sube ${fmt(pct)} % hoy: las acciones de tecnología y crecimiento lideran la suba. Suele pasar cuando los inversores esperan que las tasas de interés bajen.`
       );
     if (pct < -1.5)
       return conclusion(
         ind,
         "negative",
-        `NASDAQ ${fmt(pct)} %: castigo a tecnología. Frecuente cuando suben las tasas largas; verificar el 10Y.`
+        `El NASDAQ cae ${fmt(Math.abs(pct))} % hoy: las tecnológicas están sufriendo. Esto es frecuente cuando suben las tasas de interés a largo plazo — vale la pena mirar el indicador de la tasa a 10 años para confirmarlo.`
       );
     return conclusion(
       ind,
       "neutral",
-      `NASDAQ estable (${fmt(pct)} %): sin rotación agresiva hacia o desde el growth.`
+      `El NASDAQ se mueve poco hoy (${fmt(pct)} %): sin cambios grandes en el ánimo hacia las empresas de tecnología.`
     );
   },
 
@@ -124,18 +126,18 @@ const RULES: Record<string, Rule> = {
       return conclusion(
         ind,
         "negative",
-        `Tasa a 10 años en ${fmt(ind.value)} %: costo del dinero exigente que presiona valuaciones de acciones (baja el valor presente de flujos futuros).`
+        `La tasa del bono de EE. UU. a 10 años está en ${fmt(ind.value)} %, un nivel alto. Cuando pedir dinero prestado cuesta más caro, las ganancias futuras de las empresas valen menos hoy — un contexto que suele presionar a la baja a las acciones.`
       );
     if (ind.value >= 3.5)
       return conclusion(
         ind,
         "neutral",
-        `Tasa a 10 años en ${fmt(ind.value)} %: rango medio. La renta fija vuelve a competir con las acciones sin asfixiarlas.`
+        `La tasa del bono de EE. UU. a 10 años está en ${fmt(ind.value)} %, en un rango intermedio. Ni castiga ni favorece especialmente a las acciones: los bonos vuelven a ser una alternativa razonable sin asfixiar a la renta variable.`
       );
     return conclusion(
       ind,
       "positive",
-      `Tasa a 10 años en ${fmt(ind.value)} %: financiamiento barato, viento de cola para activos de riesgo (o señal de expectativa de recesión: mirar la curva).`
+      `La tasa del bono de EE. UU. a 10 años está en ${fmt(ind.value)} %, un nivel bajo. Pedir prestado sale barato, lo que suele ser positivo para las acciones — aunque a veces una tasa tan baja también refleja que el mercado espera una desaceleración económica.`
     );
   },
 
@@ -145,18 +147,18 @@ const RULES: Record<string, Rule> = {
       return conclusion(
         ind,
         "positive",
-        `TLT (bonos 20+ años) sube ${fmt(pct)} %: caen las tasas largas. Alivio para valuaciones de acciones de larga duración.`
+        `El precio de los bonos largos de EE. UU. (20 años o más) sube ${fmt(pct)} % hoy, lo que significa que sus tasas de interés bajaron. Es un alivio para las acciones, sobre todo las de empresas de crecimiento, que valen más cuando el "costo del dinero" es más bajo.`
       );
     if (pct < -0.7)
       return conclusion(
         ind,
         "negative",
-        `TLT (bonos 20+ años) cae ${fmt(Math.abs(pct))} %: las tasas largas suben. Presión sobre growth e hipotecas.`
+        `El precio de los bonos largos de EE. UU. cae ${fmt(Math.abs(pct))} % hoy, lo que significa que sus tasas de interés subieron. Esto suele presionar a las acciones de crecimiento y también encarece cosas como las hipotecas.`
       );
     return conclusion(
       ind,
       "neutral",
-      `Bonos largos estables: el tramo largo de la curva no está moviendo el mercado hoy.`
+      `Los bonos largos de EE. UU. se mantienen estables hoy: sin cambios relevantes en las tasas de interés a largo plazo.`
     );
   },
 
@@ -166,18 +168,18 @@ const RULES: Record<string, Rule> = {
       return conclusion(
         ind,
         "positive",
-        `BTC +${fmt(pct)} % (US$ ${fmt(ind.value, 0)}): fuerte apetito especulativo. El cripto suele anticipar cambios en las condiciones de liquidez global.`
+        `El Bitcoin sube ${fmt(pct)} % hoy (US$ ${fmt(ind.value, 0)}): hay ganas de tomar riesgo en el mercado. El cripto suele moverse antes que el resto cuando cambian las condiciones de liquidez global, así que puede ser una señal temprana.`
       );
     if (pct < -3)
       return conclusion(
         ind,
         "negative",
-        `BTC ${fmt(pct)} % (US$ ${fmt(ind.value, 0)}): salida de los activos de mayor riesgo. Vigilar si contagia a tecnología.`
+        `El Bitcoin cae ${fmt(Math.abs(pct))} % hoy (US$ ${fmt(ind.value, 0)}): los inversores están saliendo de los activos más riesgosos. Vale la pena mirar si esto se traslada también a las acciones tecnológicas.`
       );
     return conclusion(
       ind,
       "neutral",
-      `BTC lateral en US$ ${fmt(ind.value, 0)}: sin señal direccional desde el mercado cripto.`
+      `El Bitcoin se mueve poco hoy (US$ ${fmt(ind.value, 0)}): sin una dirección clara desde el mercado cripto.`
     );
   },
 
@@ -186,45 +188,18 @@ const RULES: Record<string, Rule> = {
       return conclusion(
         ind,
         "positive",
-        `Riesgo país en ${fmt(ind.value, 0)} pb: Argentina en zona de acceso potencial a los mercados de deuda. Escenario constructivo para bonos soberanos y acciones locales.`
+        `El riesgo país está en ${fmt(ind.value, 0)} puntos: es el "extra" que le exigirían a Argentina para prestarle plata en vez de a EE. UU. Con este nivel, el país se acerca a poder volver a financiarse en los mercados internacionales — un escenario favorable para los bonos argentinos y las acciones locales.`
       );
     if (ind.value <= 1500)
       return conclusion(
         ind,
         "neutral",
-        `Riesgo país en ${fmt(ind.value, 0)} pb: elevado pero no crítico. El mercado exige señales fiscales y de acumulación de reservas.`
+        `El riesgo país está en ${fmt(ind.value, 0)} puntos: alto, pero no en zona crítica. El mercado todavía quiere ver más señales fiscales sólidas y que suban las reservas del Banco Central.`
       );
     return conclusion(
       ind,
       "negative",
-      `Riesgo país en ${fmt(ind.value, 0)} pb: nivel de estrés severo, mercado descontando alta probabilidad de reestructuración.`
-    );
-  },
-
-  qe: (ind) => {
-    const change = ind.change ?? 0;
-    if (ind.stale)
-      return conclusion(
-        ind,
-        "neutral",
-        `Balance de la Fed ≈ US$ ${fmt(ind.value, 0)} bn (dato de referencia). Configurar FRED_API_KEY para lectura en vivo de la liquidez.`
-      );
-    if (change > 5)
-      return conclusion(
-        ind,
-        "positive",
-        `La Fed expandió su balance en US$ ${fmt(change, 0)} bn en la semana: inyección de liquidez, históricamente favorable para activos de riesgo.`
-      );
-    if (change < -5)
-      return conclusion(
-        ind,
-        "negative",
-        `La Fed contrajo su balance en US$ ${fmt(Math.abs(change), 0)} bn (QT): drenaje de liquidez que suele actuar como freno para el mercado.`
-      );
-    return conclusion(
-      ind,
-      "neutral",
-      `Balance de la Fed estable en US$ ${fmt(ind.value, 0)} bn: la liquidez no está empujando en ninguna dirección.`
+      `El riesgo país está en ${fmt(ind.value, 0)} puntos, un nivel de estrés muy alto: el mercado le está poniendo bastante probabilidad a que Argentina tenga que renegociar su deuda de nuevo.`
     );
   },
 };
@@ -237,27 +212,29 @@ function brechaConclusion(snapshot: MarketSnapshot): MarketConclusion | null {
   const brecha = ((ccl - oficial) / oficial) * 100;
   const canje = mep !== null ? ((ccl - mep) / mep) * 100 : null;
   const canjeTxt =
-    canje !== null ? ` El canje CCL/MEP es de ${fmt(canje, 1)} %.` : "";
+    canje !== null
+      ? ` El "canje" (la diferencia entre el CCL y el MEP) es de ${fmt(canje, 1)} %.`
+      : "";
 
   if (brecha < 10)
     return {
       indicatorId: "brecha",
       title: "Brecha cambiaria",
       sentiment: "positive",
-      text: `Brecha CCL/oficial de ${fmt(brecha, 1)} %: expectativas de devaluación contenidas y menor distorsión de precios relativos.${canjeTxt}`,
+      text: `La brecha entre el dólar CCL y el oficial es de ${fmt(brecha, 1)} %: baja. El mercado no espera una devaluación fuerte del dólar oficial en el corto plazo, y hay menos distorsión de precios en la economía.${canjeTxt}`,
     };
   if (brecha <= 30)
     return {
       indicatorId: "brecha",
       title: "Brecha cambiaria",
       sentiment: "neutral",
-      text: `Brecha CCL/oficial de ${fmt(brecha, 1)} %: zona de alerta moderada. El mercado descuenta cierta corrección cambiaria.${canjeTxt}`,
+      text: `La brecha entre el dólar CCL y el oficial es de ${fmt(brecha, 1)} %: una zona de alerta moderada. El mercado le pone algo de probabilidad a una corrección del tipo de cambio oficial.${canjeTxt}`,
     };
   return {
     indicatorId: "brecha",
     title: "Brecha cambiaria",
     sentiment: "negative",
-    text: `Brecha CCL/oficial de ${fmt(brecha, 1)} %: fuerte desconfianza en el tipo de cambio oficial, típico preludio de correcciones bruscas.${canjeTxt}`,
+    text: `La brecha entre el dólar CCL y el oficial es de ${fmt(brecha, 1)} %: alta. Es señal de que el mercado desconfía bastante del dólar oficial, algo que históricamente suele preceder correcciones cambiarias bruscas.${canjeTxt}`,
   };
 }
 
@@ -293,15 +270,15 @@ export function overallDiagnosis(conclusions: MarketConclusion[]): {
   if (neg / total >= 0.4)
     return {
       sentiment: "negative",
-      text: `Clima de mercado adverso: ${neg} de ${total} señales en rojo. Prioridad a la preservación de capital sobre la búsqueda de retorno.`,
+      text: `El clima de mercado es adverso: ${neg} de ${total} señales están en rojo. En este contexto, priorizar cuidar el capital por sobre buscar más rentabilidad.`,
     };
   if (pos / total >= 0.5)
     return {
       sentiment: "positive",
-      text: `Clima de mercado constructivo: ${pos} de ${total} señales en verde. Contexto favorable, sin olvidar la diversificación.`,
+      text: `El clima de mercado es favorable: ${pos} de ${total} señales están en verde. Es un contexto positivo, aunque nunca hay que dejar de diversificar.`,
     };
   return {
     sentiment: "neutral",
-    text: `Clima de mercado mixto: ${pos} señales positivas y ${neg} negativas sobre ${total}. Escenario de transición; conviene esperar confirmaciones.`,
+    text: `El clima de mercado es mixto: ${pos} señales positivas y ${neg} negativas de ${total} en total. Es un momento de transición — conviene esperar más confirmaciones antes de tomar decisiones grandes.`,
   };
 }

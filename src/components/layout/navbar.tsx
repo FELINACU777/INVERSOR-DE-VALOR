@@ -14,7 +14,7 @@ import type { MarketIndicator } from "@/lib/types";
 const NAV_LINKS = [
   { href: "/analisis", label: "Análisis" },
   { href: "/radar", label: "Radar de Mercado" },
-  { href: "/calculadora", label: "Calculadora" },
+  { href: "/calculadoras", label: "Calculadoras" },
   { href: "/glosario", label: "Glosario" },
 ];
 

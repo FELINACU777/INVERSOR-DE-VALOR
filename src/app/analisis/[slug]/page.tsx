@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Download, Lock } from "lucide-react";
+import { ArrowLeft, BookOpen, Download, Lock } from "lucide-react";
 import { getReportBySlug } from "@/lib/reports";
 import { hasPurchasedReport } from "@/lib/orders";
 import { SentimentBadge } from "@/components/ui/badge";
@@ -82,6 +82,14 @@ export default async function ReportPage({
           </p>
         )}
       </header>
+
+      <Link
+        href="/analisis/metodologia"
+        className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-muted transition-colors hover:text-brand"
+      >
+        <BookOpen className="h-3.5 w-3.5" aria-hidden />
+        ¿No sabés cómo leer este informe? Ver guía
+      </Link>
 
       <div className="mt-8">
         {report.isFree ? (

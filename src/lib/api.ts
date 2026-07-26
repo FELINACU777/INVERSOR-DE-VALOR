@@ -6,9 +6,6 @@
  *    NASDAQ, tasas 10Y, bonos 20Y (proxy ETF TLT) y BTC.
  *  - DolarApi (ecosistema Dolarito/DolarApp): oficial, MEP, CCL, blue.
  *  - ArgentinaDatos: riesgo país (EMBI Argentina).
- *  - FRED (opcional, requiere FRED_API_KEY): balance de la Fed (WALCL) como
- *    proxy de inyecciones/retiros de liquidez (QE/QT). Sin la key se usa un
- *    valor de referencia estático marcado como "stale".
  *
  * Toda función devuelve SIEMPRE un MarketIndicator: si la API externa falla,
  * cae al valor de fallback con stale=true para que la UI nunca rompa.
@@ -20,7 +17,6 @@ const YAHOO_BASE = "https://query1.finance.yahoo.com/v8/finance/chart";
 const DOLAR_API = "https://dolarapi.com/v1/dolares";
 const RIESGO_PAIS_API =
   "https://api.argentinadatos.com/v1/finanzas/indices/riesgo-pais/ultimo";
-const FRED_API = "https://api.stlouisfed.org/fred/series/observations";
 
 /** Revalidación ISR de datos de mercado: 5 minutos. */
 const REVALIDATE_SECONDS = 300;
@@ -168,52 +164,6 @@ export async function fetchRiesgoPais(): Promise<MarketIndicator> {
   }
 }
 
-/**
- * Balance de la Reserva Federal (serie WALCL, millones de USD) como proxy de
- * QE/QT. Devuelve el nivel en billones (trillions) y la variación semanal.
- */
-export async function fetchFedBalance(): Promise<MarketIndicator> {
-  const def = {
-    id: "qe",
-    label: "Balance Fed (QE/QT)",
-    sublabel: "Activos totales, serie WALCL",
-    unit: "US$ bn",
-    fallback: 6700,
-  };
-  const apiKey = process.env.FRED_API_KEY;
-  if (!apiKey) {
-    return fallbackIndicator({
-      ...def,
-      source: "FRED (configurar FRED_API_KEY)",
-    });
-  }
-  try {
-    const url = `${FRED_API}?series_id=WALCL&api_key=${apiKey}&file_type=json&sort_order=desc&limit=2`;
-    const res = await fetch(url, { next: { revalidate: 3600 } });
-    if (!res.ok) throw new Error(`FRED: HTTP ${res.status}`);
-    const json = await res.json();
-    const obs: { date: string; value: string }[] = json?.observations ?? [];
-    const latest = parseFloat(obs[0]?.value);
-    const prev = parseFloat(obs[1]?.value);
-    if (!Number.isFinite(latest)) throw new Error("FRED: sin observaciones");
-
-    const latestBn = latest / 1000; // millones → miles de millones
-    const change = Number.isFinite(prev) ? (latest - prev) / 1000 : undefined;
-    return {
-      ...def,
-      value: latestBn,
-      change,
-      changePct:
-        change !== undefined && prev ? (change / (prev / 1000)) * 100 : undefined,
-      source: "FRED",
-      updatedAt: obs[0]?.date ?? nowIso(),
-      stale: false,
-    };
-  } catch {
-    return fallbackIndicator({ ...def, source: "FRED (fallback)" });
-  }
-}
-
 /** Construye los indicadores de brecha cambiaria a partir de los dólares. */
 function buildBrechaIndicators(
   dolares: MarketSnapshot["dolares"]
@@ -280,11 +230,10 @@ function buildBrechaIndicators(
  * y devuelve la foto completa lista para la UI y el motor evaluador.
  */
 export async function getMarketSnapshot(): Promise<MarketSnapshot> {
-  const [yahooResults, dolares, riesgoPais, fed] = await Promise.all([
+  const [yahooResults, dolares, riesgoPais] = await Promise.all([
     Promise.all(YAHOO_INDICATORS.map(fetchYahooQuote)),
     fetchDolares(),
     fetchRiesgoPais(),
-    fetchFedBalance(),
   ]);
 
   return {
@@ -292,7 +241,6 @@ export async function getMarketSnapshot(): Promise<MarketSnapshot> {
       ...yahooResults,
       riesgoPais,
       ...buildBrechaIndicators(dolares),
-      fed,
     ],
     dolares,
     generatedAt: nowIso(),

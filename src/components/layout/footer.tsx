@@ -23,8 +23,9 @@ export function Footer() {
             </p>
             <ul className="mt-3 space-y-2 text-sm text-muted">
               <li><Link className="hover:text-foreground" href="/analisis">Análisis fundamentales</Link></li>
+              <li><Link className="hover:text-foreground" href="/analisis/metodologia">Cómo leer un informe</Link></li>
               <li><Link className="hover:text-foreground" href="/radar">Radar de mercado</Link></li>
-              <li><Link className="hover:text-foreground" href="/calculadora">Interés compuesto</Link></li>
+              <li><Link className="hover:text-foreground" href="/calculadoras">Calculadoras</Link></li>
               <li><Link className="hover:text-foreground" href="/glosario">Glosario financiero</Link></li>
             </ul>
           </nav>

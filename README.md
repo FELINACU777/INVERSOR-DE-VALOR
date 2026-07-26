@@ -36,7 +36,7 @@ src/
 │   ├── page.tsx            # Landing: hero, tarjetas, CTA, disclaimer
 │   ├── analisis/           # Listado (tarjetas) + detalle (visor de PDF) de reportes
 │   ├── radar/              # Radar de mercado + feed de noticias
-│   ├── calculadora/        # Interés compuesto (client)
+│   ├── calculadoras/       # Interés compuesto + carry trade (client)
 │   ├── glosario/           # Glosario con acordeón (client)
 │   ├── carrito/            # Carrito de análisis pagos (client, localStorage — sin checkout todavía)
 │   └── registro/           # Alta de usuario (Supabase Auth)
@@ -46,11 +46,11 @@ src/
 │   ├── analisis/           # ReportCard: tarjeta con precio o link al PDF
 │   ├── cart/                # AddToCartButton, CartButton (navbar)
 │   ├── radar/              # IndicatorCard, MarketConclusions, NewsFeed
-│   ├── calculadora/        # CompoundCalculator (client, Recharts)
+│   ├── calculadora/        # CompoundCalculator + CarryTradeCalculator (client, Recharts)
 │   ├── glosario/           # TermAccordion (client)
 │   └── auth/               # SignupForm (client)
 ├── lib/
-│   ├── api.ts              # Yahoo Finance, DolarApi, ArgentinaDatos, FRED
+│   ├── api.ts              # Yahoo Finance, DolarApi, ArgentinaDatos
 │   ├── evaluator.ts        # Motor de lógica → conclusiones automáticas
 │   ├── rss.ts              # Agregador de feeds RSS financieros
 │   ├── cart-context.tsx    # Carrito: Context + localStorage
@@ -77,7 +77,6 @@ el modelo de datos completo.
   NASDAQ, tasa 10Y (`^TNX`), bonos 20Y (proxy ETF `TLT`), BTC.
 - **DolarApi**: dólar oficial, MEP, CCL y blue → cálculo de brechas.
 - **ArgentinaDatos**: riesgo país (EMBI).
-- **FRED** (opcional, `FRED_API_KEY`): balance de la Fed (WALCL) como proxy QE/QT.
 
 Todos los servicios tienen fallback estático (`stale: true`) para que la UI
 nunca rompa si una fuente externa está caída. Revalidación ISR: 5 minutos.
