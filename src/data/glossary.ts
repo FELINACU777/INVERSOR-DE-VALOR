@@ -113,6 +113,24 @@ export const GLOSSARY: GlossaryTerm[] = [
     example:
       "Si valuás una empresa en $100 por acción, comprar a $70 te da un margen de seguridad del 30 %.",
   },
+  {
+    term: "CEDEAR",
+    category: "Argentina",
+    short: "Certificado que te da exposición a una acción extranjera, comprado en pesos.",
+    explanation:
+      "Certificado de Depósito Argentino: representa una o varias acciones de una empresa extranjera (Apple, Amazon, Coca-Cola…) depositadas en el exterior, pero cotiza y se opera en pesos en la Bolsa local, sin sacar dólares del país. Cada CEDEAR tiene un 'ratio' de conversión respecto de la acción real, y su precio en pesos se arbitra contra esa acción convertida al dólar CCL — por eso sube cuando sube la acción de origen o cuando se devalúa el peso vía CCL.",
+    example:
+      "Un CEDEAR con ratio 10:1 significa que necesitás 10 CEDEARs para equivaler a una acción real de la empresa. Si esa acción cotiza a USD 100, cada CEDEAR debería valer cerca de USD 10 convertidos a pesos al dólar CCL vigente.",
+  },
+  {
+    term: "Carry trade",
+    category: "Argentina",
+    short: "Pasarse a pesos para ganar tasa y volver a dólares con la diferencia.",
+    explanation:
+      "Estrategia que consiste en vender dólares, invertir esos pesos en instrumentos de tasa (Lecaps, plazo fijo, bonos CER) durante un período, y recomprar dólares al final. Deja ganancia en dólares solo si la tasa en pesos le gana a la devaluación del dólar oficial durante ese mismo período; si el dólar sube más rápido que la tasa, la operación pierde en vez de ganar. Por eso se la conoce también como 'bicicleta financiera'.",
+    example:
+      "Con una tasa mensual del 4 % en pesos y una devaluación del 2 % mensual, el carry trade deja una ganancia neta cercana al 2 % mensual en dólares — pero si el dólar sube 5 % ese mes, la operación termina en pérdida.",
+  },
 ];
 
 export const GLOSSARY_CATEGORIES = [
