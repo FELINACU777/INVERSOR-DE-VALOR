@@ -181,3 +181,40 @@ export async function rejectOrder(orderId: string): Promise<void> {
 
   revalidatePath("/admin");
 }
+
+/**
+ * Aprueba una reseña pendiente: pasa a is_published = true y queda visible
+ * en el home ("Lo que dicen los inversores"). revalidatePath("/") porque
+ * ahí es donde se muestra, no en /admin.
+ */
+export async function approveReview(reviewId: string): Promise<void> {
+  await requireAdmin();
+
+  const supabase = getSupabaseAdminClient();
+  if (!supabase) return;
+
+  await supabase
+    .from("reviews")
+    .update({ is_published: true, published_at: new Date().toISOString() })
+    .eq("id", reviewId);
+
+  revalidatePath("/admin");
+  revalidatePath("/");
+}
+
+/**
+ * Elimina una reseña (rechazo de una pendiente, o baja de una ya
+ * publicada). No hay "estado rechazada" como en orders: acá no tiene
+ * sentido conservar el historial de reseñas descartadas.
+ */
+export async function deleteReview(reviewId: string): Promise<void> {
+  await requireAdmin();
+
+  const supabase = getSupabaseAdminClient();
+  if (!supabase) return;
+
+  await supabase.from("reviews").delete().eq("id", reviewId);
+
+  revalidatePath("/admin");
+  revalidatePath("/");
+}

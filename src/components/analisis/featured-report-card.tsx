@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { SentimentBadge } from "@/components/ui/badge";
+import { AddToCartButton } from "@/components/cart/add-to-cart-button";
 import { fmtDate, fmtPrice } from "@/lib/utils";
 import type { Report, Sentiment } from "@/lib/types";
 
@@ -12,19 +13,19 @@ const VERDICT_LABEL: Record<Sentiment, string> = {
 
 /**
  * Tarjeta promocional para destacar los análisis recién publicados en la
- * landing (distinta de ReportCard, que es la tarjeta "de listado" en
- * /analisis): acá el objetivo es llamar la atención, no solo informar.
+ * landing. A diferencia de la versión anterior (toda la tarjeta era un solo
+ * <Link>), acá el objetivo es la compra directa: precio y veredicto quedan
+ * arriba de todo, y el pie tiene un botón de acción real (agregar al
+ * carrito o descargar gratis), no solo un link de texto a la ficha completa.
  *
- * Borde animado (conic-gradient marrón de marca ↔ verde institucional
- * girando, ver ".spin-border" en globals.css) en las dos tarjetas por
- * igual, sobre superficie blanca — consistente con el resto del sitio.
+ * Por eso la tarjeta ya NO es un único <a> gigante — un <button> (el de
+ * AddToCartButton) no puede ir anidado dentro de un <a> sin romper el HTML
+ * y el comportamiento de click. El título es el único link a la ficha
+ * completa; el pie tiene la acción de compra como elemento independiente.
  */
 export function FeaturedReportCard({ report }: { report: Report }) {
   return (
-    <Link
-      href={`/analisis/${report.slug}`}
-      className="spin-border group relative block rounded-lg p-[2.5px] shadow-[0_18px_36px_rgba(47,158,117,0.22)] transition-all duration-200 hover:-translate-y-1.5"
-    >
+    <div className="spin-border group relative rounded-lg p-[2.5px] shadow-[0_18px_36px_rgba(47,158,117,0.22)] transition-all duration-200 hover:-translate-y-1.5">
       <div className="relative flex h-full flex-col overflow-hidden rounded-[5px] bg-surface p-6">
         {/* Barra de acento superior: el mismo guiño de marca (terracota → teal)
             que ya aparece en el italic del H1, acá como refuerzo visual. */}
@@ -38,15 +39,10 @@ export function FeaturedReportCard({ report }: { report: Report }) {
             <Sparkles className="h-3 w-3" aria-hidden />
             Recién publicado
           </span>
-
-          {report.isFree ? (
-            <span className="inline-flex items-center rounded-full border border-positive/30 bg-positive-dim px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-positive">
-              Gratis
-            </span>
-          ) : (
-            <span className="inline-flex items-center rounded-full border border-brand/30 bg-[#f3ece0] px-2.5 py-0.5 font-mono text-[11px] font-semibold tracking-wide text-brand">
-              {fmtPrice(report.price ?? 0, report.currency ?? "ARS")}
-            </span>
+          {report.sentiment && (
+            <SentimentBadge sentiment={report.sentiment}>
+              {VERDICT_LABEL[report.sentiment]}
+            </SentimentBadge>
           )}
         </div>
 
@@ -57,16 +53,13 @@ export function FeaturedReportCard({ report }: { report: Report }) {
               {report.sector}
             </span>
           )}
-          {report.sentiment && (
-            <SentimentBadge sentiment={report.sentiment}>
-              {VERDICT_LABEL[report.sentiment]}
-            </SentimentBadge>
-          )}
         </div>
 
-        <h3 className="mt-3 font-serif text-[21px] font-semibold leading-snug tracking-tight text-foreground group-hover:text-brand">
-          {report.title}
-        </h3>
+        <Link href={`/analisis/${report.slug}`} className="group/title mt-3 block">
+          <h3 className="font-serif text-[21px] font-semibold leading-snug tracking-tight text-foreground group-hover/title:text-brand">
+            {report.title}
+          </h3>
+        </Link>
 
         {report.subtitle && <p className="mt-1.5 text-sm text-muted">{report.subtitle}</p>}
 
@@ -76,16 +69,42 @@ export function FeaturedReportCard({ report }: { report: Report }) {
           </p>
         )}
 
+        {/* Pie con foco en compra: precio grande a la izquierda, acción
+            concreta a la derecha (comprar o descargar, no solo "ver más"). */}
         <div className="mt-5 flex items-center justify-between gap-3 border-t border-border pt-4">
-          <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-brand">
-            Ver análisis completo
-            <ArrowRight
-              className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
-              aria-hidden
-            />
-          </span>
+          {report.isFree ? (
+            <span className="inline-flex items-center rounded-full border border-positive/30 bg-positive-dim px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-wide text-positive">
+              Gratis
+            </span>
+          ) : (
+            <span className="font-mono text-[17px] font-semibold text-foreground">
+              {fmtPrice(report.price ?? 0, report.currency ?? "ARS")}
+            </span>
+          )}
+
+          {report.isFree ? (
+            <a
+              href={report.pdfUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-[3px] bg-ink px-4 py-2.5 text-[13px] font-semibold text-background transition-colors hover:bg-brand"
+            >
+              Descargar PDF
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+            </a>
+          ) : (
+            <AddToCartButton report={report} className="px-4 py-2.5 text-[13px]" />
+          )}
         </div>
+
+        <Link
+          href={`/analisis/${report.slug}`}
+          className="mt-3 inline-flex items-center gap-1 self-start text-[12.5px] font-medium text-muted transition-colors hover:text-brand"
+        >
+          Ver detalle del análisis
+          <ArrowRight className="h-3 w-3" aria-hidden />
+        </Link>
       </div>
-    </Link>
+    </div>
   );
 }

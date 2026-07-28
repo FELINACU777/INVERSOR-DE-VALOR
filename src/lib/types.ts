@@ -109,6 +109,20 @@ export interface OrderItem {
   createdAt: string;
 }
 
+/**
+ * Reseña de un usuario logueado sobre la plataforma (no sobre un informe en
+ * particular). Solo se muestran las aprobadas por el admin — ver
+ * lib/reviews.ts y la columna is_published en supabase/schema.sql.
+ */
+export interface Review {
+  id: string;
+  rating: number;
+  comment: string;
+  /** Nombre corto ("Martín G."), snapshot tomado al momento de enviar la reseña. */
+  authorName: string;
+  createdAt: string;
+}
+
 /** Término del glosario financiero. */
 export interface GlossaryTerm {
   term: string;

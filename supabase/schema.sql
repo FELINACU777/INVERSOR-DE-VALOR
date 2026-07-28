@@ -338,3 +338,61 @@ create trigger on_auth_user_created
   for each row execute function public.handle_new_user();
 
 revoke execute on function public.handle_new_user() from public, anon, authenticated;
+
+-- ── Reseñas de la plataforma (home: "Lo que dicen los inversores") ───────
+-- Reseña general del sitio, no de un informe puntual. author_name es una
+-- FOTO del nombre al momento de enviarla (mismo criterio que buyer_email en
+-- orders): evita depender de un join contra profiles, que por RLS no es
+-- legible públicamente para usuarios anónimos. Un usuario = una reseña
+-- (reviews_user_id_unique_idx más abajo).
+create table if not exists public.reviews (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  author_name text not null,
+  rating smallint not null,
+  comment text not null,
+  -- Moderación manual: nace en false, /admin la aprueba antes de que se
+  -- vea en el home. Evita reseñas falsas o spam en un sitio financiero
+  -- donde la credibilidad es todo.
+  is_published boolean not null default false,
+  created_at timestamptz not null default now(),
+  published_at timestamptz
+);
+
+alter table public.reviews drop constraint if exists reviews_rating_check;
+alter table public.reviews add constraint reviews_rating_check
+  check (rating between 1 and 5);
+
+create unique index if not exists reviews_user_id_unique_idx on public.reviews (user_id);
+create index if not exists reviews_is_published_idx on public.reviews (is_published, created_at desc);
+
+alter table public.reviews enable row level security;
+
+-- Cualquiera (incluso sin sesión) ve las reseñas ya aprobadas.
+drop policy if exists "Published reviews are publicly readable" on public.reviews;
+create policy "Published reviews are publicly readable"
+  on public.reviews
+  for select
+  using (is_published = true);
+
+-- Un usuario logueado también puede ver la suya propia aunque todavía no
+-- esté aprobada (para saber que ya la mandó).
+drop policy if exists "Users can view their own review" on public.reviews;
+create policy "Users can view their own review"
+  on public.reviews
+  for select
+  using (auth.uid() = user_id);
+
+-- Solo puede crear la suya, y siempre arranca sin publicar: esto es
+-- defensa en profundidad además de la validación del server action — evita
+-- que alguien con su propia sesión le pegue directo a la API de Supabase
+-- e inserte una reseña ya marcada como publicada.
+drop policy if exists "Users can create their own review" on public.reviews;
+create policy "Users can create their own review"
+  on public.reviews
+  for insert
+  with check (auth.uid() = user_id and is_published = false);
+
+-- Sin policy de update/delete para authenticated: una vez enviada, el
+-- usuario no puede editarla ni borrarla (aprobar/rechazar es tarea de
+-- /admin, que usa la service role key y bypassa RLS).
