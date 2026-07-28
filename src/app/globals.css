@@ -141,7 +141,7 @@ body {
 .letter-reveal {
   display: inline-block;
   opacity: 0;
-  animation: fadeUp .45s ease both;
+  animation: fadeUp .55s ease both;
 }
 
 /* Se activa vía IntersectionObserver (componente <Reveal>): arranca oculto,
