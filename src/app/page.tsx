@@ -10,6 +10,7 @@ import { SectionDivider } from "@/components/ui/section-divider";
 import { FeaturedReportCard } from "@/components/analisis/featured-report-card";
 import { ComingSoonCard } from "@/components/analisis/coming-soon-card";
 import { HowItWorks } from "@/components/home/how-it-works";
+import { AccountCta } from "@/components/home/account-cta";
 import { Testimonials } from "@/components/reviews/testimonials";
 import { getMarketSnapshot, fetchSpxSparkline } from "@/lib/api";
 import { getReports } from "@/lib/reports";
@@ -183,6 +184,11 @@ export default async function HomePage() {
 
         {/* ── Cómo funciona ────────────────────────────────────────────── */}
         <HowItWorks />
+
+        <SectionDivider />
+
+        {/* ── Invitación a crear cuenta ────────────────────────────────── */}
+        <AccountCta />
 
         <SectionDivider />
 
