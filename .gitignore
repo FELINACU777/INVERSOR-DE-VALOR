@@ -31,6 +31,12 @@ yarn-error.log*
 .pnpm-debug.log*
 buildout.log
 
+# Componente descartado (parallax) que quedó huérfano en el filesystem del
+# sandbox de Cowork por una restricción de permisos que impidió borrarlo
+# físicamente. Sin uso, no se importa desde ningún lado. Se puede borrar a
+# mano de forma segura.
+src/components/ui/parallax.tsx
+
 # env files (can opt-in for committing if needed)
 .env*
 
