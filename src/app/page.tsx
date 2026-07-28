@@ -4,7 +4,7 @@ import { Disclaimer } from "@/components/ui/disclaimer";
 import { Sparkline } from "@/components/ui/sparkline";
 import { Reveal } from "@/components/ui/reveal";
 import { TiltCard } from "@/components/ui/tilt-card";
-import { Parallax } from "@/components/ui/parallax";
+import { LetterReveal } from "@/components/ui/letter-reveal";
 import { ScrollProgressBar } from "@/components/ui/scroll-progress-bar";
 import { FloatingCtaBar } from "@/components/ui/floating-cta-bar";
 import { SectionDivider } from "@/components/ui/section-divider";
@@ -51,14 +51,18 @@ export default async function HomePage() {
             <p className="fade-up fade-up-1 mb-5 font-mono text-xs font-medium uppercase tracking-[0.16em] text-brand">
               Análisis institucionales, simplificados
             </p>
-            <h1 className="fade-up fade-up-2 font-serif text-[34px] font-medium leading-[1.12] tracking-tight sm:text-[48px]">
-              La profundidad de un reporte institucional,{" "}
-              {/* Teal editorial puntual — guiño al FT, distinto del terracota
-                  de marca. Uso único y deliberado, por eso va fijo y no como
-                  token reutilizable. */}
-              <em className="italic text-[#0d7d74]">
-                en el tiempo de un café.
-              </em>
+            <h1 className="font-serif text-[34px] font-medium leading-[1.12] tracking-tight sm:text-[48px]">
+              {/* Letra por letra al cargar (LetterReveal) en vez del
+                  fade-up de bloque que tenía antes — el tramo en teal
+                  itálico (guiño al FT, distinto del terracota de marca) es
+                  un segundo "segment" con su propia clase, pero sigue la
+                  misma secuencia de delays que el resto de la frase. */}
+              <LetterReveal
+                segments={[
+                  { text: "La profundidad de un reporte institucional, " },
+                  { text: "en el tiempo de un café.", className: "italic text-[#0d7d74]" },
+                ]}
+              />
             </h1>
             <p className="fade-up fade-up-3 mt-[22px] max-w-[480px] text-[17.5px] leading-relaxed text-muted">
               Traducimos el análisis fundamental y el pulso macro a un lenguaje
@@ -82,65 +86,59 @@ export default async function HomePage() {
             </div>
           </div>
 
-          {/* Tarjeta oscura del hero: snapshot en vivo del S&P 500. Tres
-              capas, cada una con su propio transform para que no se pisen
-              entre sí: fade-up (entrada al cargar) → Parallax (se atrasa
-              sutilmente al hacer scroll) → TiltCard (tilt al mouse). */}
-          <div className="fade-up fade-up-3">
-            <Parallax speed={0.15} maxOffset={50}>
-              <TiltCard className="rounded-lg bg-ink p-7">
-                <p className="m-0 font-mono text-[11px] uppercase tracking-[0.08em] text-[#8fa39c]">
-                  S&amp;P 500
-                </p>
-                <p className="mt-1 font-serif text-[28px] text-background">
-                  {spx ? fmt(spx.value, 2) : "—"}{" "}
-                  {spx?.changePct !== undefined && (
-                    <span
-                      className={
-                        "font-sans text-sm font-semibold " +
-                        (spx.changePct >= 0 ? "text-[#5fd6a8]" : "text-[#e6968a]")
-                      }
-                    >
-                      {spx.changePct >= 0 ? "▲" : "▼"} {fmtPct(Math.abs(spx.changePct), 2)}
-                    </span>
-                  )}
-                </p>
-                <Sparkline data={sparkline} height={90} className="h-[90px] w-full" />
-                <div className="mt-4 flex justify-between border-t border-white/10 pt-4 font-mono text-xs text-[#8fa39c]">
-                  <span>
-                    MEP{" "}
-                    {mep?.changePct !== undefined ? (
-                      <span className={mep.changePct >= 0 ? "text-[#e6968a]" : "text-[#5fd6a8]"}>
-                        {mep.changePct >= 0 ? "▲" : "▼"}{fmtPct(Math.abs(mep.changePct), 1)}
-                      </span>
-                    ) : (
-                      "—"
-                    )}
+          {/* Tarjeta oscura del hero: snapshot en vivo del S&P 500. Tilt
+              sutil al mouse (TiltCard) para que se sienta interactiva. */}
+          <TiltCard className="fade-up fade-up-3 rounded-lg bg-ink p-7">
+            <p className="m-0 font-mono text-[11px] uppercase tracking-[0.08em] text-[#8fa39c]">
+              S&amp;P 500
+            </p>
+            <p className="mt-1 font-serif text-[28px] text-background">
+              {spx ? fmt(spx.value, 2) : "—"}{" "}
+              {spx?.changePct !== undefined && (
+                <span
+                  className={
+                    "font-sans text-sm font-semibold " +
+                    (spx.changePct >= 0 ? "text-[#5fd6a8]" : "text-[#e6968a]")
+                  }
+                >
+                  {spx.changePct >= 0 ? "▲" : "▼"} {fmtPct(Math.abs(spx.changePct), 2)}
+                </span>
+              )}
+            </p>
+            <Sparkline data={sparkline} height={90} className="h-[90px] w-full" />
+            <div className="mt-4 flex justify-between border-t border-white/10 pt-4 font-mono text-xs text-[#8fa39c]">
+              <span>
+                MEP{" "}
+                {mep?.changePct !== undefined ? (
+                  <span className={mep.changePct >= 0 ? "text-[#e6968a]" : "text-[#5fd6a8]"}>
+                    {mep.changePct >= 0 ? "▲" : "▼"}{fmtPct(Math.abs(mep.changePct), 1)}
                   </span>
-                  <span>
-                    RIESGO PAÍS{" "}
-                    {riesgoPais?.changePct !== undefined ? (
-                      <span className={riesgoPais.changePct <= 0 ? "text-[#5fd6a8]" : "text-[#e6968a]"}>
-                        {riesgoPais.changePct <= 0 ? "▼" : "▲"}{fmtPct(Math.abs(riesgoPais.changePct), 1)}
-                      </span>
-                    ) : (
-                      "—"
-                    )}
+                ) : (
+                  "—"
+                )}
+              </span>
+              <span>
+                RIESGO PAÍS{" "}
+                {riesgoPais?.changePct !== undefined ? (
+                  <span className={riesgoPais.changePct <= 0 ? "text-[#5fd6a8]" : "text-[#e6968a]"}>
+                    {riesgoPais.changePct <= 0 ? "▼" : "▲"}{fmtPct(Math.abs(riesgoPais.changePct), 1)}
                   </span>
-                  <span>
-                    BTC{" "}
-                    {btc?.changePct !== undefined ? (
-                      <span className={btc.changePct >= 0 ? "text-[#5fd6a8]" : "text-[#e6968a]"}>
-                        {btc.changePct >= 0 ? "▲" : "▼"}{fmtPct(Math.abs(btc.changePct), 1)}
-                      </span>
-                    ) : (
-                      "—"
-                    )}
+                ) : (
+                  "—"
+                )}
+              </span>
+              <span>
+                BTC{" "}
+                {btc?.changePct !== undefined ? (
+                  <span className={btc.changePct >= 0 ? "text-[#5fd6a8]" : "text-[#e6968a]"}>
+                    {btc.changePct >= 0 ? "▲" : "▼"}{fmtPct(Math.abs(btc.changePct), 1)}
                   </span>
-                </div>
-              </TiltCard>
-            </Parallax>
-          </div>
+                ) : (
+                  "—"
+                )}
+              </span>
+            </div>
+          </TiltCard>
         </section>
 
         {/* ── Disclaimer prominente y obligatorio ─────────────────────── */}

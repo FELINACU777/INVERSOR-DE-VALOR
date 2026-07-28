@@ -133,6 +133,17 @@ body {
 .fade-up-5 { animation-delay: .34s; }
 .fade-up-6 { animation-delay: .45s; }
 
+/* Título letra por letra (componente <LetterReveal>): cada carácter es un
+   span con su propio animation-delay calculado en JS/Server Component
+   (index * stepMs) — acá solo define CÓMO aparece cada uno, no CUÁNDO.
+   display: inline-block es necesario para que translateY se note por
+   letra sin romper el salto de línea normal entre palabras. */
+.letter-reveal {
+  display: inline-block;
+  opacity: 0;
+  animation: fadeUp .45s ease both;
+}
+
 /* Se activa vía IntersectionObserver (componente <Reveal>): arranca oculto,
    el observer agrega .is-visible cuando entra en viewport. */
 .reveal {
@@ -208,7 +219,8 @@ body {
   .ticker-track,
   .draw-in,
   .spin-border,
-  .scroll-progress-fill {
+  .scroll-progress-fill,
+  .letter-reveal {
     animation: none !important;
     transition: none !important;
     opacity: 1 !important;
