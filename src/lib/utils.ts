@@ -22,12 +22,22 @@ export function fmtMoney(value: number): string {
 }
 
 /**
+ * Solo el número de un precio, sin símbolo de moneda (ej: "9.500" o "12.000").
+ * Mismo umbral de decimales que fmtPrice — extraído acá para que ambas
+ * funciones (y cualquier UI que muestre monto y moneda por separado, como
+ * FeaturedReportCard) usen exactamente la misma regla de formato.
+ */
+export function fmtAmount(value: number): string {
+  return value >= 10000 ? nfEs0.format(value) : nfEs.format(value);
+}
+
+/**
  * Precio de un análisis pago, con el símbolo correcto según moneda.
  * No usar fmtMoney() acá al lado de la moneda: fmtMoney ya trae su propio
  * "$", y anteponerle "ARS"/"US$" duplicaba el símbolo (ej. "US$ $ 15.000").
  */
 export function fmtPrice(value: number, currency: "ARS" | "USD"): string {
-  const amount = value >= 10000 ? nfEs0.format(value) : nfEs.format(value);
+  const amount = fmtAmount(value);
   return currency === "USD" ? `US$ ${amount}` : `$ ${amount}`;
 }
 

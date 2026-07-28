@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight, Star } from "lucide-react";
 import { SentimentBadge } from "@/components/ui/badge";
 import { AddToCartButton } from "@/components/cart/add-to-cart-button";
-import { fmtDate, fmtPrice } from "@/lib/utils";
+import { fmtAmount } from "@/lib/utils";
 import type { Report, Sentiment } from "@/lib/types";
 
 const VERDICT_LABEL: Record<Sentiment, string> = {
@@ -12,16 +12,10 @@ const VERDICT_LABEL: Record<Sentiment, string> = {
 };
 
 /**
- * Tarjeta promocional para destacar los análisis recién publicados en la
- * landing. A diferencia de la versión anterior (toda la tarjeta era un solo
- * <Link>), acá el objetivo es la compra directa: precio y veredicto quedan
- * arriba de todo, y el pie tiene un botón de acción real (agregar al
- * carrito o descargar gratis), no solo un link de texto a la ficha completa.
- *
- * Por eso la tarjeta ya NO es un único <a> gigante — un <button> (el de
- * AddToCartButton) no puede ir anidado dentro de un <a> sin romper el HTML
- * y el comportamiento de click. El título es el único link a la ficha
- * completa; el pie tiene la acción de compra como elemento independiente.
+ * Tarjeta promocional para destacar informes en la landing. Foco en compra
+ * directa: sector y veredicto arriba, precio y CTA de compra abajo — no un
+ * solo <a> gigante que solo lleva a la ficha completa (un <button>, el de
+ * AddToCartButton, no puede ir anidado dentro de un <a>).
  */
 export function FeaturedReportCard({ report }: { report: Report }) {
   return (
@@ -34,28 +28,33 @@ export function FeaturedReportCard({ report }: { report: Report }) {
           aria-hidden
         />
 
-        <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1 rounded-full bg-positive-dim px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-positive">
-            <Sparkles className="h-3 w-3" aria-hidden />
-            Recién publicado
-          </span>
-          {report.sentiment && (
-            <SentimentBadge sentiment={report.sentiment}>
-              {VERDICT_LABEL[report.sentiment]}
-            </SentimentBadge>
-          )}
-        </div>
-
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          <span className="font-mono text-xs text-faint">{fmtDate(report.publishedAt)}</span>
-          {report.sector && (
-            <span className="rounded-full bg-surface-raised px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-faint">
+        {/* Sector a la izquierda; a la derecha, veredicto y (si aplica)
+            "Más vendido" apilados en vez de en una sola fila, para no
+            competir por ancho con el sector en pantallas chicas. */}
+        <div className="flex items-start justify-between gap-2">
+          {report.sector ? (
+            <span className="rounded-full bg-surface-raised px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-faint">
               {report.sector}
             </span>
+          ) : (
+            <span />
           )}
+          <div className="flex flex-col items-end gap-1.5">
+            {report.isBestseller && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-ink px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-background">
+                <Star className="h-2.5 w-2.5 fill-current" aria-hidden />
+                Más vendido
+              </span>
+            )}
+            {report.sentiment && (
+              <SentimentBadge sentiment={report.sentiment}>
+                {VERDICT_LABEL[report.sentiment]}
+              </SentimentBadge>
+            )}
+          </div>
         </div>
 
-        <Link href={`/analisis/${report.slug}`} className="group/title mt-3 block">
+        <Link href={`/analisis/${report.slug}`} className="group/title mt-4 block">
           <h3 className="font-serif text-[21px] font-semibold leading-snug tracking-tight text-foreground group-hover/title:text-brand">
             {report.title}
           </h3>
@@ -69,17 +68,23 @@ export function FeaturedReportCard({ report }: { report: Report }) {
           </p>
         )}
 
-        {/* Pie con foco en compra: precio grande a la izquierda, acción
-            concreta a la derecha (comprar o descargar, no solo "ver más"). */}
+        {/* Pie con foco en compra: precio grande (monto + moneda por
+            separado) a la izquierda, acción concreta a la derecha. */}
         <div className="mt-5 flex items-center justify-between gap-3 border-t border-border pt-4">
           {report.isFree ? (
             <span className="inline-flex items-center rounded-full border border-positive/30 bg-positive-dim px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-wide text-positive">
               Gratis
             </span>
           ) : (
-            <span className="font-mono text-[17px] font-semibold text-foreground">
-              {fmtPrice(report.price ?? 0, report.currency ?? "ARS")}
-            </span>
+            <p className="font-mono">
+              <span className="text-[19px] font-semibold text-foreground">
+                {report.currency === "USD" ? "US$" : "$"}
+                {fmtAmount(report.price ?? 0)}
+              </span>{" "}
+              <span className="text-[11px] font-medium uppercase tracking-wide text-faint">
+                {report.currency ?? "ARS"}
+              </span>
+            </p>
           )}
 
           {report.isFree ? (
@@ -87,13 +92,16 @@ export function FeaturedReportCard({ report }: { report: Report }) {
               href={report.pdfUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-[3px] bg-ink px-4 py-2.5 text-[13px] font-semibold text-background transition-colors hover:bg-brand"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2.5 text-[13px] font-semibold text-background transition-colors hover:bg-brand-hover"
             >
               Descargar PDF
               <ArrowRight className="h-3.5 w-3.5" aria-hidden />
             </a>
           ) : (
-            <AddToCartButton report={report} className="px-4 py-2.5 text-[13px]" />
+            <AddToCartButton
+              report={report}
+              className="rounded-lg bg-brand px-4 py-2.5 text-[13px] hover:bg-brand-hover"
+            />
           )}
         </div>
 

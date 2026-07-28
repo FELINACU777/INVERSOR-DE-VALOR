@@ -41,13 +41,13 @@ export function HowItWorks() {
         </h2>
       </div>
 
-      <div className="grid gap-8 sm:grid-cols-3 sm:gap-6">
+      <div className="grid gap-10 sm:grid-cols-3 sm:gap-8">
         {STEPS.map((step) => (
           <div key={step.number}>
-            <span className="font-mono text-[13px] font-semibold text-brand/70">
+            <span className="font-serif text-[32px] font-semibold leading-none text-brand">
               {step.number}
             </span>
-            <h3 className="mt-2 font-serif text-[18px] font-semibold tracking-tight">
+            <h3 className="mt-3 font-serif text-[18px] font-semibold tracking-tight">
               {step.title}
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-[#5a6168]">

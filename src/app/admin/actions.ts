@@ -78,6 +78,7 @@ export async function uploadReport(
       ? (currencyInput as Currency)
       : "ARS";
   }
+  const isBestseller = formData.get("bestseller") === "on";
 
   const supabase = getSupabaseAdminClient();
   if (!supabase) {
@@ -95,6 +96,14 @@ export async function uploadReport(
     return { error: `No se pudo subir el PDF: ${uploadError}` };
   }
 
+  // Como mucho un reporte tiene is_bestseller = true a la vez: si este viene
+  // marcado, primero se lo sacamos a todos los demás (ver también
+  // setBestseller, más abajo, que hace lo mismo para un reporte ya
+  // existente).
+  if (isBestseller) {
+    await supabase.from("reports").update({ is_bestseller: false }).eq("is_bestseller", true);
+  }
+
   const { error } = await supabase.from("reports").insert({
     slug,
     title,
@@ -103,6 +112,7 @@ export async function uploadReport(
     sector,
     sentiment,
     is_free: isFree,
+    is_bestseller: isBestseller,
     price,
     currency,
     pdf_path: pdfPath,
@@ -116,6 +126,7 @@ export async function uploadReport(
   revalidatePath("/analisis");
   revalidatePath(`/analisis/${slug}`);
   revalidatePath("/admin");
+  revalidatePath("/");
   redirect("/admin");
 }
 
@@ -138,6 +149,7 @@ export async function deleteReport(id: string): Promise<void> {
 
   revalidatePath("/analisis");
   revalidatePath("/admin");
+  revalidatePath("/");
 }
 
 export async function logout(): Promise<void> {
@@ -180,6 +192,26 @@ export async function rejectOrder(orderId: string): Promise<void> {
     .eq("status", "pendiente");
 
   revalidatePath("/admin");
+}
+
+/**
+ * Marca (o desmarca) un reporte como "Más vendido" en el home. Exclusivo:
+ * al marcar uno, se les saca el flag a todos los demás primero, así nunca
+ * hay dos reportes mostrando el mismo badge a la vez.
+ */
+export async function setBestseller(reportId: string, value: boolean): Promise<void> {
+  await requireAdmin();
+
+  const supabase = getSupabaseAdminClient();
+  if (!supabase) return;
+
+  if (value) {
+    await supabase.from("reports").update({ is_bestseller: false }).eq("is_bestseller", true);
+  }
+  await supabase.from("reports").update({ is_bestseller: value }).eq("id", reportId);
+
+  revalidatePath("/admin");
+  revalidatePath("/");
 }
 
 /**

@@ -69,6 +69,8 @@ export interface Report {
   sentiment: Sentiment | null;
   /** Si es false, price y currency deben estar cargados. */
   isFree: boolean;
+  /** Flag manual del admin: como mucho un reporte a la vez debería tenerlo en true. */
+  isBestseller: boolean;
   price: number | null;
   currency: Currency | null;
   /** Ruta dentro del bucket de Storage (reports-free o reports-paid), no la URL completa. */

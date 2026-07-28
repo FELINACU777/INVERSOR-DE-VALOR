@@ -211,6 +211,19 @@ export function UploadForm() {
         </p>
       )}
 
+      <label htmlFor="bestseller" className="flex cursor-pointer items-start gap-2.5">
+        <input
+          id="bestseller"
+          name="bestseller"
+          type="checkbox"
+          className="mt-0.5 h-4 w-4 shrink-0 rounded border-border-strong text-brand focus:ring-brand"
+        />
+        <span className="text-sm leading-relaxed text-muted">
+          Destacar como &quot;Más vendido&quot; en el home (le saca el badge a
+          cualquier otro reporte que lo tenga)
+        </span>
+      </label>
+
       {state.error && (
         <p className="rounded border border-negative/40 bg-negative-dim/60 px-4 py-3 text-sm leading-relaxed">
           {state.error}

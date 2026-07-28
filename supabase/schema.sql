@@ -29,6 +29,12 @@ alter table public.reports add column if not exists is_free boolean not null def
 alter table public.reports add column if not exists price numeric(10, 2);
 alter table public.reports add column if not exists currency text default 'ARS';
 alter table public.reports add column if not exists pdf_path text not null default '';
+-- Flag manual (no calculado): el admin marca a mano cuál mostrar como
+-- "Más vendido" en el home. Solo un reporte a la vez puede tenerlo en true
+-- — la exclusividad la garantiza el server action (setBestseller en
+-- src/app/admin/actions.ts), no un constraint de base, porque hacerlo acá
+-- requeriría un índice parcial más complejo para algo de bajo riesgo.
+alter table public.reports add column if not exists is_bestseller boolean not null default false;
 
 -- Constraints (se recrean con drop/add para que el archivo sea re-ejecutable).
 alter table public.reports drop constraint if exists reports_sentiment_check;

@@ -11,6 +11,7 @@ interface ReportRow {
   sector: string | null;
   sentiment: Sentiment | null;
   is_free: boolean;
+  is_bestseller: boolean;
   price: number | null;
   currency: Currency | null;
   pdf_path: string;
@@ -18,7 +19,7 @@ interface ReportRow {
 }
 
 const SELECT_COLUMNS =
-  "id, slug, title, subtitle, summary, sector, sentiment, is_free, price, currency, pdf_path, published_at";
+  "id, slug, title, subtitle, summary, sector, sentiment, is_free, is_bestseller, price, currency, pdf_path, published_at";
 
 function mapRow(row: ReportRow): Report {
   return {
@@ -30,6 +31,7 @@ function mapRow(row: ReportRow): Report {
     sector: row.sector ?? "",
     sentiment: row.sentiment,
     isFree: row.is_free,
+    isBestseller: row.is_bestseller,
     price: row.price,
     currency: row.currency,
     pdfPath: row.pdf_path,
